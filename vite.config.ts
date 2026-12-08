@@ -15,7 +15,7 @@ export default defineConfig(() => {
       {
         name: 'resolve-social-meta-urls',
         transformIndexHtml(html: string): string {
-          const ogImageUrl = rawSiteUrl ? `${rawSiteUrl}/og-preview.jpg` : './og-preview.jpg';
+          const ogImageUrl = rawSiteUrl ? `${rawSiteUrl}/og-preview.jpg?v=2` : './og-preview.jpg?v=2';
           const socialUrlTags = rawSiteUrl
             ? `<link rel="canonical" href="${rawSiteUrl}/" />\n    <meta property="og:url" content="${rawSiteUrl}/" />`
             : '';

@@ -77,7 +77,8 @@ export function PdfPreviewModal({
                 {book.hindiTitle}
               </h2>
               <div className="font-mono text-sm text-slate-700 dark:text-slate-300 tabular-nums truncate">
-                {book.volumeLabel} · {book.pages} Pages · {book.sizeLabel}
+                {book.volumeLabel} · {book.totalQuestions.toLocaleString('en-US')} Questions ·{' '}
+                {book.pages} Pages · {book.sizeLabel}
                 {isDownloaded ? ' · Saved' : ''}
               </div>
             </div>

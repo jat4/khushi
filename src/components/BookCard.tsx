@@ -41,6 +41,7 @@ export const BookCard = memo(function BookCard({
   onPreview,
 }: BookCardProps) {
   const [expanded, setExpanded] = useState(false);
+  const [openUnitCode, setOpenUnitCode] = useState<string | null>(null);
 
   const normalizedQuery = searchQuery.trim().toLowerCase();
   const visibleUnits =
@@ -79,46 +80,109 @@ export const BookCard = memo(function BookCard({
           {highlightMatch(book.englishTitle, searchQuery)}
         </p>
 
+        {/* Book Question Count Summary */}
+        <div className="mt-4 pt-3.5 border-t border-slate-100 dark:border-slate-800/80 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+          <span className="font-mono text-sm font-bold text-[#1E3A5F] dark:text-sky-300 tabular-nums">
+            {book.totalQuestions.toLocaleString('en-US')} Total Questions
+          </span>
+          <span className="font-mono text-xs text-slate-700 dark:text-slate-300 tabular-nums">
+            {book.objectiveQuestions} Obj · {book.shortQuestions} Short · {book.longQuestions} Long
+          </span>
+        </div>
+
         {/* Unit List */}
-        <div className="mt-5 pt-4 border-t border-slate-100 dark:border-slate-800/80 flex-1">
+        <div className="mt-4 pt-4 border-t border-slate-100 dark:border-slate-800/80 flex-1">
           <div className="flex items-center justify-between text-sm text-slate-700 dark:text-slate-300 mb-3">
             <span className="font-semibold text-slate-900 dark:text-slate-100">
-              Included Chapters ({book.units.length})
+              Units ({book.units.length}) · {book.totalChapters} Chapters
             </span>
             <span className="font-mono text-xs text-slate-700 dark:text-slate-300">
-              PDF · Hindi
+              Tap unit for chapters
             </span>
           </div>
 
-          <ul className="space-y-3">
+          <ul className="space-y-2.5">
             {visibleUnits.map((unit) => {
+              const chapterCodes = unit.chapters.map((c) => c.code).join(' ');
+              const isChapterMatch =
+                normalizedQuery.length > 0 &&
+                unit.chapters.some((c) => c.code.toLowerCase().includes(normalizedQuery));
               const isUnitMatch =
                 normalizedQuery.length > 0 &&
-                `${unit.hindiTitle} ${unit.englishTitle} ${unit.range} ${unit.code}`
+                `${unit.hindiTitle} ${unit.englishTitle} ${unit.range} ${unit.code} ${chapterCodes}`
                   .toLowerCase()
                   .includes(normalizedQuery);
+              const isUnitOpen = openUnitCode === unit.code || isChapterMatch;
 
               return (
                 <li
                   key={unit.code}
-                  className={`flex items-start justify-between gap-3 rounded-md transition-colors ${
+                  className={`rounded-md transition-colors ${
                     isUnitMatch ? 'bg-amber-50 dark:bg-amber-400/15 -mx-2 px-2 py-1' : ''
                   }`}
                 >
-                  <div className="min-w-0">
-                    <div className="text-sm font-medium text-slate-900 dark:text-slate-100 leading-snug">
-                      <span className="text-slate-700 dark:text-slate-300 font-normal mr-1.5">
-                        {unit.code}:
-                      </span>
-                      {highlightMatch(unit.hindiTitle, searchQuery)}
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setOpenUnitCode((prev) => (prev === unit.code ? null : unit.code))
+                    }
+                    aria-expanded={isUnitOpen}
+                    className="w-full text-left flex items-start justify-between gap-3 py-0.5 rounded-md cursor-pointer group/unit"
+                  >
+                    <div className="min-w-0">
+                      <div className="text-sm font-medium text-slate-900 dark:text-slate-100 group-hover/unit:text-[#1E3A5F] dark:group-hover/unit:text-sky-300 transition-colors leading-snug">
+                        <span className="text-slate-700 dark:text-slate-300 font-normal mr-1.5">
+                          {unit.code}:
+                        </span>
+                        {highlightMatch(unit.hindiTitle, searchQuery)}
+                      </div>
+                      <div className="text-sm text-slate-700 dark:text-slate-300 mt-0.5">
+                        {highlightMatch(unit.englishTitle, searchQuery)}
+                      </div>
                     </div>
-                    <div className="text-sm text-slate-700 dark:text-slate-300 mt-0.5">
-                      {highlightMatch(unit.englishTitle, searchQuery)}
+
+                    <div className="text-right shrink-0 pt-0.5">
+                      <div className="inline-flex items-center gap-1 font-mono text-sm font-semibold text-slate-900 dark:text-slate-100 whitespace-nowrap tabular-nums">
+                        <span>{unit.questionCount} Qs</span>
+                        {isUnitOpen ? (
+                          <ChevronUp
+                            className="h-3.5 w-3.5 text-slate-700 dark:text-slate-300"
+                            aria-hidden="true"
+                          />
+                        ) : (
+                          <ChevronDown
+                            className="h-3.5 w-3.5 text-slate-700 dark:text-slate-300"
+                            aria-hidden="true"
+                          />
+                        )}
+                      </div>
+                      <div className="font-mono text-xs text-slate-700 dark:text-slate-300 whitespace-nowrap tabular-nums">
+                        {unit.range}
+                      </div>
                     </div>
-                  </div>
-                  <span className="font-mono text-xs text-slate-700 dark:text-slate-300 whitespace-nowrap shrink-0 pt-0.5 tabular-nums">
-                    {unit.range}
-                  </span>
+                  </button>
+
+                  {isUnitOpen && (
+                    <div className="mt-2 ml-1 pl-3 border-l-2 border-[#1E3A5F]/35 dark:border-sky-400/40 pb-1">
+                      <div className="font-mono text-xs text-slate-700 dark:text-slate-300 tabular-nums mb-2">
+                        {unit.objectiveCount} Objective · {unit.shortCount} Short · {unit.longCount}{' '}
+                        Long
+                      </div>
+                      <div className="grid grid-cols-2 gap-x-4 gap-y-1">
+                        {unit.chapters.map((chapter) => (
+                          <div
+                            key={chapter.code}
+                            className="flex items-center justify-between gap-2 font-mono text-xs text-slate-700 dark:text-slate-300 tabular-nums"
+                          >
+                            <span className="truncate">{highlightMatch(chapter.code, searchQuery)}</span>
+                            <span className="font-semibold text-slate-900 dark:text-slate-100 whitespace-nowrap shrink-0">
+                              {chapter.questions} Qs
+                            </span>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
                 </li>
               );
             })}
@@ -133,12 +197,12 @@ export const BookCard = memo(function BookCard({
             >
               {expanded ? (
                 <>
-                  Show fewer chapters
+                  Show fewer units
                   <ChevronUp className="h-4 w-4" aria-hidden="true" />
                 </>
               ) : (
                 <>
-                  Show {hiddenCount} more {hiddenCount === 1 ? 'chapter' : 'chapters'}
+                  Show {hiddenCount} more {hiddenCount === 1 ? 'unit' : 'units'}
                   <ChevronDown className="h-4 w-4" aria-hidden="true" />
                 </>
               )}

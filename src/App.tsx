@@ -14,13 +14,18 @@ import { PdfPreviewModal } from './components/PdfPreviewModal';
 import {
   STUDY_BOOKS,
   StudyBook,
+  TOTAL_CHAPTERS,
+  TOTAL_LONG,
+  TOTAL_OBJECTIVE,
   TOTAL_PAGES,
+  TOTAL_QUESTIONS,
+  TOTAL_SHORT,
   TOTAL_SIZE_KB,
   TOTAL_UNITS,
 } from './data/pdfs';
 import { triggerPdfDownload } from './utils/download';
 
-const STORAGE_KEY = 'khushi_ncc_downloaded_ids_v1';
+const STORAGE_KEY = 'ncc_study_material_downloaded_ids_v1';
 const VALID_BOOK_IDS = new Set(STUDY_BOOKS.map((b) => b.id));
 
 function loadSavedBookIds(): string[] {
@@ -126,7 +131,12 @@ export default function App() {
         book.subtitleHindi,
         book.categoryLabel,
         book.downloadFilename,
-        ...book.units.map((u) => `${u.code} ${u.hindiTitle} ${u.englishTitle} ${u.range}`),
+        ...book.units.map(
+          (u) =>
+            `${u.code} ${u.hindiTitle} ${u.englishTitle} ${u.range} ${u.chapters
+              .map((c) => c.code)
+              .join(' ')}`
+        ),
       ]
         .join(' ')
         .toLowerCase();
@@ -147,8 +157,8 @@ export default function App() {
         Skip to PDF Books
       </a>
 
-      {/* Clean Single-Row Top Bar */}
-      <header className="sticky top-0 z-30 bg-white/95 dark:bg-[#0F172A]/95 backdrop-blur-sm border-b border-slate-200 dark:border-slate-800">
+      {/* Clean Fixed Single-Row Top Bar */}
+      <header className="fixed top-0 inset-x-0 z-30 bg-white/95 dark:bg-[#0F172A]/95 backdrop-blur-sm border-b border-slate-200 dark:border-slate-800">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
           <a
             href="#top"
@@ -157,7 +167,7 @@ export default function App() {
             <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#1E3A5F] dark:bg-sky-400 text-white dark:text-slate-950">
               <BookMarked className="h-4 w-4" aria-hidden="true" />
             </span>
-            <span>Khushi’s Library</span>
+            <span>Study Material</span>
           </a>
 
           <nav aria-label="Primary navigation" className="flex items-center gap-5 sm:gap-7">
@@ -177,8 +187,8 @@ export default function App() {
         </div>
       </header>
 
-      <main id="top" className="flex-1">
-        {/* Clean Editorial Welcome Hero for Khushi */}
+      <main id="top" className="flex-1 pt-16">
+        {/* Clean Editorial Hero */}
         <section className="bg-white dark:bg-[#0F172A] border-b border-slate-200 dark:border-slate-800">
           <div className="max-w-6xl mx-auto px-4 sm:px-6 py-10 sm:py-14">
             <div className="max-w-3xl">
@@ -187,36 +197,51 @@ export default function App() {
               </div>
 
               <h1 className="mt-3 text-3xl sm:text-4xl lg:text-[42px] font-extrabold tracking-tight text-slate-900 dark:text-slate-50 leading-[1.15]">
-                Khushi’s NCC Study PDFs
+                Study Material
               </h1>
 
               <p className="mt-4 text-base sm:text-lg text-slate-700 dark:text-slate-200 leading-relaxed">
-                खुशी, आपकी एनसीसी (एसडी/एसडब्ल्यू) की तीनों प्रश्न-उत्तर पुस्तकें (Book 2, Book 4 और
-                Book 6) यहाँ उपलब्ध हैं। नीचे से आप एक-एक करके हर PDF डाउनलोड कर सकती हैं या यहीं
-                ऑनलाइन पढ़ सकती हैं।
+                एनसीसी (एसडी/एसडब्ल्यू) की तीनों प्रश्न-उत्तर पुस्तकें (Book 2, Book 4 और Book 6)
+                यहाँ उपलब्ध हैं। नीचे से एक-एक करके हर PDF डाउनलोड करें या यहीं ऑनलाइन पढ़ें।
               </p>
 
               {/* Quiet Unboxed Summary Metadata */}
-              <div className="mt-6 pt-5 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-sm text-slate-700 dark:text-slate-300">
-                <span className="font-mono text-slate-900 dark:text-slate-100 font-semibold tabular-nums">
-                  {STUDY_BOOKS.length} PDF Books
-                </span>
-                <span aria-hidden="true">·</span>
-                <span className="font-mono tabular-nums">{TOTAL_PAGES} Total Pages</span>
-                <span aria-hidden="true">·</span>
-                <span className="font-mono tabular-nums">{TOTAL_UNITS} Units &amp; Topics</span>
-                <span aria-hidden="true">·</span>
-                <span className="font-mono tabular-nums">{TOTAL_SIZE_KB} KB Total</span>
+              <div className="mt-6 pt-5 border-t border-slate-100 dark:border-slate-800 space-y-2 text-sm text-slate-700 dark:text-slate-300">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+                  <span className="font-mono text-slate-900 dark:text-slate-100 font-semibold tabular-nums">
+                    {STUDY_BOOKS.length} PDF Books
+                  </span>
+                  <span aria-hidden="true">·</span>
+                  <span className="font-mono text-[#1E3A5F] dark:text-sky-300 font-bold tabular-nums">
+                    {TOTAL_QUESTIONS.toLocaleString('en-US')} Total Questions
+                  </span>
+                  <span aria-hidden="true">·</span>
+                  <span className="font-mono tabular-nums">
+                    {TOTAL_UNITS} Units ({TOTAL_CHAPTERS} Chapters)
+                  </span>
+                  <span aria-hidden="true">·</span>
+                  <span className="font-mono tabular-nums">{TOTAL_PAGES} Pages</span>
+                  <span aria-hidden="true">·</span>
+                  <span className="font-mono tabular-nums">{TOTAL_SIZE_KB} KB</span>
+                </div>
 
-                {downloadedIds.length > 0 && (
-                  <>
-                    <span aria-hidden="true">·</span>
-                    <span className="inline-flex items-center gap-1.5 font-semibold text-emerald-800 dark:text-emerald-300">
-                      <Check className="h-4 w-4" aria-hidden="true" />
-                      {downloadedIds.length} of {STUDY_BOOKS.length} saved on this device
-                    </span>
-                  </>
-                )}
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-xs sm:text-sm text-slate-700 dark:text-slate-300 tabular-nums">
+                  <span>
+                    All 3 Books: {TOTAL_OBJECTIVE.toLocaleString('en-US')} Objective ·{' '}
+                    {TOTAL_SHORT.toLocaleString('en-US')} Short ·{' '}
+                    {TOTAL_LONG.toLocaleString('en-US')} Long
+                  </span>
+
+                  {downloadedIds.length > 0 && (
+                    <>
+                      <span aria-hidden="true">·</span>
+                      <span className="inline-flex items-center gap-1.5 font-sans font-semibold text-emerald-800 dark:text-emerald-300">
+                        <Check className="h-4 w-4" aria-hidden="true" />
+                        {downloadedIds.length} of {STUDY_BOOKS.length} saved on this device
+                      </span>
+                    </>
+                  )}
+                </div>
               </div>
             </div>
           </div>
@@ -394,10 +419,11 @@ export default function App() {
       <footer className="bg-[#F8FAFC] dark:bg-[#0B1220] border-t border-slate-200 dark:border-slate-800">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 py-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-sm text-slate-700 dark:text-slate-300">
           <div className="font-medium text-slate-900 dark:text-slate-100">
-            Prepared for Khushi · NCC (SD/SW) Study Materials
+            Study Material · NCC (SD/SW) Prashn-Uttar PDFs
           </div>
           <div className="font-mono tabular-nums">
-            Books 2, 4 &amp; 6 · {TOTAL_PAGES} Pages · Direct PDF Access
+            Books 2, 4 &amp; 6 · {TOTAL_QUESTIONS.toLocaleString('en-US')} Questions · {TOTAL_PAGES}{' '}
+            Pages · Direct PDF Access
           </div>
         </div>
       </footer>

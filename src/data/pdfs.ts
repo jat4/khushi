@@ -33,7 +33,7 @@ export const STUDY_BOOKS: StudyBook[] = [
     pages: 43,
     sizeLabel: '248 KB',
     sizeBytes: 254453,
-    url: '/assets/aistudio/NCC_Book2_Prashn_Uttar_335b6dfe.pdf',
+    url: `${import.meta.env.BASE_URL}assets/aistudio/NCC_Book2_Prashn_Uttar_335b6dfe.pdf`,
     downloadFilename: 'NCC_Book2_Prashn_Uttar.pdf',
     units: [
       {
@@ -79,7 +79,7 @@ export const STUDY_BOOKS: StudyBook[] = [
     pages: 37,
     sizeLabel: '226 KB',
     sizeBytes: 231762,
-    url: '/assets/aistudio/NCC_Book4_Prashn_Uttar_b97d38aa.pdf',
+    url: `${import.meta.env.BASE_URL}assets/aistudio/NCC_Book4_Prashn_Uttar_b97d38aa.pdf`,
     downloadFilename: 'NCC_Book4_Prashn_Uttar.pdf',
     units: [
       {
@@ -131,7 +131,7 @@ export const STUDY_BOOKS: StudyBook[] = [
     pages: 45,
     sizeLabel: '252 KB',
     sizeBytes: 258188,
-    url: '/assets/aistudio/NCC_Book6_Prashn_Uttar_1c7ef3e8.pdf',
+    url: `${import.meta.env.BASE_URL}assets/aistudio/NCC_Book6_Prashn_Uttar_1c7ef3e8.pdf`,
     downloadFilename: 'NCC_Book6_Prashn_Uttar.pdf',
     units: [
       {

@@ -1,0 +1,6 @@
+{
+  "name": "Khushi — NCC Study Library",
+  "description": "Dedicated NCC SD/SW Question-Answer PDF library for Khushi with direct offline downloads and in-page preview for Books 2, 4, and 6.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -8,6 +8,9 @@
       name="description"
       content="Dedicated NCC SD/SW Question-Answer PDF library for Khushi with direct offline downloads and in-page preview for Books 2, 4, and 6."
     />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#FFFFFF" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0B1220" />
     <meta property="og:title" content="Khushi — NCC Study Library" />
     <meta
       property="og:description"
@@ -15,6 +18,11 @@
     />
     <meta property="og:type" content="website" />
     <meta name="twitter:card" content="summary_large_image" />
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231E3A5F'/%3E%3Cpath d='M9 8.5A2.5 2.5 0 0 1 11.5 6H23v20H11.5A2.5 2.5 0 0 1 9 23.5v-15Z' fill='none' stroke='%23ffffff' stroke-width='2' stroke-linejoin='round'/%3E%3Cpath d='M14 6v8l2.5-1.8L19 14V6' fill='none' stroke='%23ffffff' stroke-width='1.8' stroke-linejoin='round'/%3E%3C/svg%3E"
+    />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -22,7 +30,7 @@
       rel="stylesheet"
     />
   </head>
-  <body class="bg-[#F8FAFC] text-[#0F172A] antialiased selection:bg-[#1E3A5F]/15 selection:text-[#1E3A5F]">
+  <body class="bg-[#F8FAFC] text-[#0F172A] dark:bg-[#0B1220] dark:text-slate-100 antialiased selection:bg-[#1E3A5F]/15 selection:text-[#1E3A5F] dark:selection:bg-sky-400/25 dark:selection:text-sky-200">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

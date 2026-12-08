@@ -10,8 +10,16 @@
   html {
     scroll-behavior: smooth;
     font-family: var(--font-sans);
+    color-scheme: light dark;
     background-color: #f8fafc;
     color: #0f172a;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    html {
+      background-color: #0b1220;
+      color: #f1f5f9;
+    }
   }
 
   body {

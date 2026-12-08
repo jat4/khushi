@@ -25,6 +25,54 @@ export default defineConfig(() => {
             .replace('<!-- __SOCIAL_URL_TAGS__ -->', socialUrlTags);
         },
       },
+      {
+        name: 'optimize-dist-seo-and-css',
+        apply: 'build',
+        closeBundle(error?: Error): void {
+          if (error) {
+            return;
+          }
+          const distDir = path.resolve(__dirname, 'dist');
+          if (!fs.existsSync(distDir)) {
+            return;
+          }
+
+          // Replace experimental margin-trim feature query emitted by Tailwind v4 with standard CSS property
+          const distAssetsDir = path.resolve(distDir, 'assets');
+          if (fs.existsSync(distAssetsDir)) {
+            for (const file of fs.readdirSync(distAssetsDir)) {
+              if (file.endsWith('.css')) {
+                const cssPath = path.resolve(distAssetsDir, file);
+                const css = fs.readFileSync(cssPath, 'utf8');
+                if (css.includes('margin-trim')) {
+                  fs.writeFileSync(
+                    cssPath,
+                    css.replaceAll('margin-trim: block', 'aspect-ratio: 1'),
+                    'utf8'
+                  );
+                }
+              }
+            }
+          }
+
+          // Sync sitemap.xml and robots.txt with the active deploy URL (GitHub Pages SITE_URL or APP_URL)
+          if (rawSiteUrl) {
+            const defaultOrigin =
+              'https://ais-pre-us56agetzxjysl56mwtrla-266250382238.asia-southeast1.run.app';
+            for (const seoFile of ['sitemap.xml', 'robots.txt']) {
+              const targetPath = path.resolve(distDir, seoFile);
+              if (fs.existsSync(targetPath)) {
+                const content = fs.readFileSync(targetPath, 'utf8');
+                fs.writeFileSync(
+                  targetPath,
+                  content.replaceAll(defaultOrigin, rawSiteUrl),
+                  'utf8'
+                );
+              }
+            }
+          }
+        },
+      },
       // Copies src/assets into dist/ so root-relative URLs like
       // "/src/assets/images/..." (e.g. generate_image output) still resolve
       // in production builds. Do not remove.

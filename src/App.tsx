@@ -182,7 +182,7 @@ export default function App() {
         <section className="bg-white dark:bg-[#0F172A] border-b border-slate-200 dark:border-slate-800">
           <div className="max-w-6xl mx-auto px-4 sm:px-6 py-10 sm:py-14">
             <div className="max-w-3xl">
-              <div className="font-mono text-sm font-semibold tracking-[0.1em] uppercase text-[#1E3A5F] dark:text-sky-300">
+              <div className="font-mono text-base font-semibold tracking-[0.08em] uppercase text-[#1E3A5F] dark:text-sky-300">
                 NCC (SD / SW) · Hindi Prashn-Uttar Archive
               </div>
 

@@ -5,11 +5,26 @@ import path from 'path';
 import {defineConfig} from 'vite';
 
 export default defineConfig(() => {
+  const rawSiteUrl = (process.env.SITE_URL || process.env.APP_URL || '').trim().replace(/\/+$/, '');
+
   return {
     base: './',
     plugins: [
       react(),
       tailwindcss(),
+      {
+        name: 'resolve-social-meta-urls',
+        transformIndexHtml(html: string): string {
+          const ogImageUrl = rawSiteUrl ? `${rawSiteUrl}/og-preview.jpg` : './og-preview.jpg';
+          const socialUrlTags = rawSiteUrl
+            ? `<link rel="canonical" href="${rawSiteUrl}/" />\n    <meta property="og:url" content="${rawSiteUrl}/" />`
+            : '';
+
+          return html
+            .replaceAll('__OG_IMAGE_URL__', ogImageUrl)
+            .replace('<!-- __SOCIAL_URL_TAGS__ -->', socialUrlTags);
+        },
+      },
       // Copies src/assets into dist/ so root-relative URLs like
       // "/src/assets/images/..." (e.g. generate_image output) still resolve
       // in production builds. Do not remove.

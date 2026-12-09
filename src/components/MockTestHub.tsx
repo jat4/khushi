@@ -173,11 +173,11 @@ export function MockTestHub({
             return (
               <article
                 key={test.id}
-                className="flex flex-col justify-between bg-white dark:bg-[#111B2E] border border-slate-200 dark:border-slate-800 rounded-xl p-5 sm:p-6 transition-colors hover:border-slate-300 dark:hover:border-slate-700"
+                className="w-full max-w-full min-w-0 overflow-hidden flex flex-col justify-between bg-white dark:bg-[#111B2E] border border-slate-200 dark:border-slate-800 rounded-xl p-4 sm:p-6 transition-colors hover:border-slate-300 dark:hover:border-slate-700"
               >
-                <div>
+                <div className="min-w-0">
                   {/* Unboxed Top Metadata Row */}
-                  <div className="flex items-center justify-between gap-2 text-xs font-mono font-semibold uppercase tracking-wider text-slate-700 dark:text-slate-300 tabular-nums">
+                  <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 text-xs font-mono font-semibold uppercase tracking-wider text-slate-700 dark:text-slate-300 tabular-nums">
                     <span className="text-[#1E3A5F] dark:text-sky-300">
                       SET {String(test.number).padStart(2, '0')} / {String(TOTAL_MOCK_TESTS).padStart(2, '0')}
                     </span>
@@ -188,13 +188,13 @@ export function MockTestHub({
                     {test.title}
                   </h3>
 
-                  <p className="mt-1 text-base text-slate-700 dark:text-slate-300 leading-snug">
+                  <p className="mt-1 text-base text-slate-700 dark:text-slate-300 leading-snug [overflow-wrap:anywhere]">
                     {test.hindiSubtitle}
                   </p>
 
                   {/* Book Coverage Breakdown */}
                   <div className="mt-4 pt-3.5 border-t border-slate-100 dark:border-slate-800 space-y-2 text-sm text-slate-700 dark:text-slate-300">
-                    <div className="flex items-center justify-between font-mono text-xs sm:text-sm tabular-nums">
+                    <div className="flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-xs sm:text-sm tabular-nums">
                       <span>Book 2: {test.bookCounts.book2} Qs</span>
                       <span aria-hidden="true">·</span>
                       <span>Book 4: {test.bookCounts.book4} Qs</span>
@@ -202,15 +202,15 @@ export function MockTestHub({
                       <span>Book 6: {test.bookCounts.book6} Qs</span>
                     </div>
 
-                    <div className="flex items-center gap-2 text-xs sm:text-sm text-slate-700 dark:text-slate-300">
-                      <Clock className="h-4 w-4 text-[#1E3A5F] dark:text-sky-300 shrink-0" aria-hidden="true" />
+                    <div className="flex items-start gap-2 text-xs sm:text-sm text-slate-700 dark:text-slate-300">
+                      <Clock className="mt-0.5 h-4 w-4 text-[#1E3A5F] dark:text-sky-300 shrink-0" aria-hidden="true" />
                       <span>Duration: 2 Hours ({test.durationMinutes} Minutes) · 4 Options</span>
                     </div>
                   </div>
 
                   {/* Saved In-Progress or Best Score Line */}
                   {progress && (
-                    <div className="mt-3.5 rounded-lg bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/70 px-3 py-2 text-sm text-amber-950 dark:text-amber-200 flex items-center justify-between gap-2 font-medium tabular-nums">
+                    <div className="mt-3.5 rounded-lg bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/70 px-3 py-2 text-xs sm:text-sm text-amber-950 dark:text-amber-200 flex flex-wrap items-center justify-between gap-x-2 gap-y-1 font-medium tabular-nums">
                       <span className="inline-flex items-center gap-1.5">
                         <Clock className="h-4 w-4 shrink-0" aria-hidden="true" />
                         <span>
@@ -224,7 +224,7 @@ export function MockTestHub({
                   )}
 
                   {!progress && history && (
-                    <div className="mt-3.5 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/70 px-3 py-2 text-sm text-emerald-950 dark:text-emerald-200 flex items-center justify-between gap-2 font-medium tabular-nums">
+                    <div className="mt-3.5 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/70 px-3 py-2 text-xs sm:text-sm text-emerald-950 dark:text-emerald-200 flex flex-wrap items-center justify-between gap-x-2 gap-y-1 font-medium tabular-nums">
                       <span className="inline-flex items-center gap-1.5">
                         <Trophy className="h-4 w-4 shrink-0" aria-hidden="true" />
                         <span>

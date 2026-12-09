@@ -231,6 +231,17 @@ export function MockTestRunner({
     handlePrev,
   ]);
 
+  // Lock background page scroll while mobile sheet or modals are open
+  useEffect(() => {
+    const hasOverlay = isMobilePaletteOpen || showSubmitModal || showExitModal;
+    if (!hasOverlay) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [isMobilePaletteOpen, showSubmitModal, showExitModal]);
+
   const filteredPaletteIndices = useMemo(() => {
     const result: number[] = [];
     questions.forEach((q, idx) => {
@@ -245,44 +256,44 @@ export function MockTestRunner({
   const isWarningTime = !isCriticalTime && remainingSeconds <= 900; // <= 15 min
 
   const renderPaletteBody = () => (
-    <div className="flex flex-col h-full">
+    <div className="flex flex-col min-h-0 flex-1">
       {/* Legend with explicit status symbols + text */}
-      <div className="grid grid-cols-2 gap-2 text-xs text-slate-700 dark:text-slate-300 pb-3 border-b border-slate-200 dark:border-slate-800">
+      <div className="grid grid-cols-2 gap-x-3 gap-y-2 text-xs text-slate-700 dark:text-slate-300 pb-3 border-b border-slate-200 dark:border-slate-800 shrink-0">
         <div className="flex items-center gap-2">
           <span
-            className="inline-flex h-5 w-5 items-center justify-center rounded bg-[#1E3A5F] dark:bg-sky-400 text-white dark:text-slate-950 font-bold text-[10px]"
+            className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded bg-[#1E3A5F] dark:bg-sky-400 text-white dark:text-slate-950 font-bold text-[10px]"
             aria-hidden="true"
           >
             ✓
           </span>
-          <span className="tabular-nums">Answered ({answeredCount})</span>
+          <span className="tabular-nums truncate">Answered ({answeredCount})</span>
         </div>
         <div className="flex items-center gap-2">
           <span
-            className="inline-flex h-5 w-5 items-center justify-center rounded border-2 border-amber-700 dark:border-amber-400 bg-amber-100 dark:bg-amber-950/60 text-amber-950 dark:text-amber-200 font-bold text-[10px]"
+            className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded border-2 border-amber-700 dark:border-amber-400 bg-amber-100 dark:bg-amber-950/60 text-amber-950 dark:text-amber-200 font-bold text-[10px]"
             aria-hidden="true"
           >
             ★
           </span>
-          <span className="tabular-nums">Marked ({markedCount})</span>
+          <span className="tabular-nums truncate">Marked ({markedCount})</span>
         </div>
         <div className="flex items-center gap-2">
           <span
-            className="inline-flex h-5 w-5 items-center justify-center rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#0F172A] text-slate-700 dark:text-slate-300 text-[10px]"
+            className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#0F172A] text-slate-700 dark:text-slate-300 text-[10px]"
             aria-hidden="true"
           >
             ·
           </span>
-          <span className="tabular-nums">Unanswered ({unattemptedCount})</span>
+          <span className="tabular-nums truncate">Left ({unattemptedCount})</span>
         </div>
         <div className="flex items-center gap-2">
           <span
-            className="inline-flex h-5 w-5 items-center justify-center rounded ring-2 ring-[#1E3A5F] dark:ring-sky-300 bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-slate-100 font-bold text-[10px]"
+            className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded ring-2 ring-[#1E3A5F] dark:ring-sky-300 bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-slate-100 font-bold text-[10px]"
             aria-hidden="true"
           >
             {currentIndex + 1}
           </span>
-          <span>Current Q</span>
+          <span className="truncate">Current Q</span>
         </div>
       </div>
 
@@ -290,7 +301,7 @@ export function MockTestRunner({
       <div
         role="group"
         aria-label="Filter palette by book"
-        className="mt-3 grid grid-cols-4 gap-1 p-1 rounded-lg bg-slate-100 dark:bg-[#0B1220] border border-slate-200 dark:border-slate-800"
+        className="mt-3 grid grid-cols-4 gap-1 p-1 rounded-lg bg-slate-100 dark:bg-[#0B1220] border border-slate-200 dark:border-slate-800 shrink-0"
       >
         {(
           [
@@ -307,7 +318,7 @@ export function MockTestRunner({
               type="button"
               onClick={() => setPaletteFilter(tab.key)}
               aria-pressed={active}
-              className={`min-h-[36px] rounded-md text-xs font-semibold transition-colors cursor-pointer ${
+              className={`min-h-[38px] rounded-md text-xs font-semibold transition-colors cursor-pointer ${
                 active
                   ? 'bg-white dark:bg-sky-400 text-slate-900 dark:text-slate-950 shadow-xs'
                   : 'text-slate-700 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white'
@@ -320,7 +331,7 @@ export function MockTestRunner({
       </div>
 
       {/* Numbered Grid */}
-      <div className="mt-3 grid grid-cols-5 gap-1.5 overflow-y-auto pr-1 flex-1 max-h-[52vh] lg:max-h-[calc(100vh-22rem)]">
+      <div className="mt-3 grid grid-cols-5 min-[380px]:grid-cols-6 lg:grid-cols-5 gap-1.5 overflow-y-auto overscroll-contain pr-1 pb-1 flex-1 max-h-[50dvh] lg:max-h-[calc(100vh-22rem)]">
         {filteredPaletteIndices.map((idx) => {
           const isCurrent = idx === currentIndex;
           const isAnswered = answers[idx] !== undefined;
@@ -349,7 +360,9 @@ export function MockTestRunner({
               }${isCurrent ? ', current' : ''}`}
               aria-current={isCurrent ? 'step' : undefined}
               className={`relative h-10 rounded-lg text-xs font-mono tabular-nums transition-colors cursor-pointer flex items-center justify-center ${cellStyle} ${
-                isCurrent ? 'ring-2 ring-offset-1 ring-slate-900 dark:ring-white dark:ring-offset-[#111B2E]' : ''
+                isCurrent
+                  ? 'ring-2 ring-offset-1 ring-slate-900 dark:ring-white dark:ring-offset-[#111B2E]'
+                  : ''
               }`}
             >
               <span>{idx + 1}</span>
@@ -369,26 +382,27 @@ export function MockTestRunner({
   );
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F8FAFC] text-[#0F172A] dark:bg-[#0B1220] dark:text-slate-100">
+    <div className="min-h-[100dvh] w-full max-w-full overflow-x-clip flex flex-col bg-[#F8FAFC] text-[#0F172A] dark:bg-[#0B1220] dark:text-slate-100">
       {/* Compact Sticky Exam Top Bar */}
-      <header className="fixed-nav-surface fixed top-0 inset-x-0 z-40 w-full pt-[env(safe-area-inset-top)] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] bg-white/95 dark:bg-[#0F172A]/95 border-b border-slate-200/90 dark:border-slate-800 shadow-[0_1px_2px_rgba(15,23,42,0.05)] dark:shadow-[0_1px_2px_rgba(0,0,0,0.35)]">
-        <div className="max-w-6xl mx-auto px-3 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-2 sm:gap-4">
-          <div className="flex items-center gap-2 min-w-0">
+      <header className="fixed-nav-surface fixed top-0 inset-x-0 z-40 w-full max-w-full overflow-x-clip pt-[env(safe-area-inset-top)] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] bg-white/95 dark:bg-[#0F172A]/95 border-b border-slate-200/90 dark:border-slate-800 shadow-[0_1px_2px_rgba(15,23,42,0.05)] dark:shadow-[0_1px_2px_rgba(0,0,0,0.35)]">
+        <div className="max-w-6xl mx-auto px-2.5 sm:px-6 h-13 sm:h-16 flex items-center justify-between gap-1.5 sm:gap-4 min-w-0">
+          <div className="flex items-center gap-1.5 sm:gap-2.5 min-w-0 flex-1">
             <button
               type="button"
               onClick={() => setShowExitModal(true)}
-              className="inline-flex items-center justify-center h-10 w-10 sm:h-11 sm:w-auto sm:px-3 gap-1.5 rounded-lg border border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800 text-sm font-semibold cursor-pointer shrink-0"
+              className="inline-flex items-center justify-center h-9 w-9 sm:h-11 sm:w-auto sm:px-3 gap-1.5 rounded-lg border border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800 text-sm font-semibold cursor-pointer shrink-0"
               aria-label="Pause and exit mock test"
             >
               <ArrowLeft className="h-4 w-4" aria-hidden="true" />
               <span className="hidden sm:inline">Exit</span>
             </button>
-            <div className="min-w-0">
-              <div className="text-sm sm:text-base font-bold text-slate-900 dark:text-slate-50 truncate leading-tight">
+            <div className="min-w-0 flex-1">
+              <div className="text-[13px] sm:text-base font-bold text-slate-900 dark:text-slate-50 truncate leading-tight">
                 {test.title}
               </div>
-              <div className="text-[11px] sm:text-xs font-mono text-slate-700 dark:text-slate-300 tabular-nums truncate">
-                Q {currentIndex + 1}/{questions.length} · {answeredCount} Done
+              <div className="text-[11px] sm:text-xs font-mono text-slate-700 dark:text-slate-300 tabular-nums truncate leading-tight mt-0.5">
+                Q {currentIndex + 1}/{questions.length}
+                <span className="hidden sm:inline"> · {answeredCount} Done</span>
               </div>
             </div>
           </div>
@@ -398,7 +412,7 @@ export function MockTestRunner({
             <div
               role="timer"
               aria-live={isCriticalTime ? 'polite' : 'off'}
-              className={`inline-flex items-center gap-1 sm:gap-1.5 px-2 sm:px-3 h-10 sm:h-11 rounded-lg border font-mono text-xs sm:text-sm font-bold tabular-nums ${
+              className={`inline-flex items-center gap-1 sm:gap-1.5 px-2 sm:px-3 h-9 sm:h-11 rounded-lg border font-mono text-xs sm:text-sm font-bold tabular-nums shrink-0 ${
                 isCriticalTime
                   ? 'bg-red-50 border-red-300 text-red-900 dark:bg-red-950/70 dark:border-red-700 dark:text-red-200'
                   : isWarningTime
@@ -409,7 +423,10 @@ export function MockTestRunner({
               {isCriticalTime || isWarningTime ? (
                 <AlertTriangle className="h-3.5 w-3.5 sm:h-4 sm:w-4 shrink-0" aria-hidden="true" />
               ) : (
-                <Clock className="h-3.5 w-3.5 sm:h-4 sm:w-4 shrink-0 text-[#1E3A5F] dark:text-sky-300" aria-hidden="true" />
+                <Clock
+                  className="h-3.5 w-3.5 sm:h-4 sm:w-4 shrink-0 text-[#1E3A5F] dark:text-sky-300"
+                  aria-hidden="true"
+                />
               )}
               <span>{formatDurationClock(remainingSeconds)}</span>
               {isCriticalTime && <span className="hidden md:inline text-xs font-sans">Low Time</span>}
@@ -418,9 +435,9 @@ export function MockTestRunner({
             <button
               type="button"
               onClick={() => setShowSubmitModal(true)}
-              className="inline-flex items-center justify-center gap-1.5 h-10 sm:h-11 px-3 sm:px-4 rounded-lg bg-[#1E3A5F] hover:bg-[#162C49] dark:bg-sky-400 dark:hover:bg-sky-300 text-white dark:text-slate-950 text-xs sm:text-sm font-semibold transition-colors cursor-pointer"
+              className="inline-flex items-center justify-center gap-1.5 h-9 sm:h-11 px-2.5 sm:px-4 rounded-lg bg-[#1E3A5F] hover:bg-[#162C49] dark:bg-sky-400 dark:hover:bg-sky-300 text-white dark:text-slate-950 text-xs sm:text-sm font-semibold transition-colors cursor-pointer shrink-0 whitespace-nowrap"
             >
-              <Send className="hidden min-[380px]:inline h-4 w-4 shrink-0" aria-hidden="true" />
+              <Send className="hidden min-[420px]:inline h-4 w-4 shrink-0" aria-hidden="true" />
               <span>Submit</span>
             </button>
           </div>
@@ -428,7 +445,7 @@ export function MockTestRunner({
 
         {/* Thin Progress Bar */}
         <div
-          className="h-1 w-full bg-slate-200 dark:bg-slate-800"
+          className="h-1 w-full bg-slate-200 dark:bg-slate-800 overflow-hidden"
           role="progressbar"
           aria-valuenow={answeredCount}
           aria-valuemin={0}
@@ -443,158 +460,177 @@ export function MockTestRunner({
       </header>
 
       {/* Exam Workspace */}
-      <main className="flex-1 pt-[calc(3.75rem+env(safe-area-inset-top))] sm:pt-[calc(4.25rem+env(safe-area-inset-top))] pb-[calc(5.5rem+env(safe-area-inset-bottom))] lg:pb-10">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-4 sm:py-6 flex flex-col lg:flex-row items-start gap-6">
-          {/* Question Area */}
-          <div className="w-full lg:flex-1 min-w-0">
-            <article className="bg-white dark:bg-[#111B2E] border border-slate-200 dark:border-slate-800 rounded-xl p-5 sm:p-7">
-              {/* Unboxed Question Context Header */}
-              <div className="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-slate-100 dark:border-slate-800">
-                <div className="text-xs sm:text-sm font-mono font-semibold text-[#1E3A5F] dark:text-sky-300 tabular-nums">
-                  QUESTION {currentIndex + 1} OF {questions.length} · {BOOK_SHORT_NAMES[currentQuestion.book]}
-                </div>
-                {isMarked && (
-                  <span className="inline-flex items-center gap-1 text-xs font-semibold text-amber-900 dark:text-amber-300">
-                    <Bookmark className="h-3.5 w-3.5 fill-current" aria-hidden="true" />
-                    <span>Marked for Review</span>
+      <main className="flex-1 w-full max-w-full overflow-x-clip pt-[calc(3.5rem+env(safe-area-inset-top))] sm:pt-[calc(4.25rem+env(safe-area-inset-top))] pb-[calc(4.75rem+env(safe-area-inset-bottom))] lg:pb-10">
+        <div className="w-full max-w-6xl mx-auto px-2.5 sm:px-6 py-2.5 sm:py-6 flex flex-col lg:flex-row items-start gap-4 lg:gap-6">
+          {/* Question Card Column */}
+          <div className="w-full max-w-full lg:flex-1 min-w-0">
+            <article className="w-full max-w-full overflow-hidden bg-white dark:bg-[#111B2E] border border-slate-200 dark:border-slate-800 rounded-xl sm:rounded-2xl shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
+              {/* Mobile-First Structured Card Header Strip */}
+              <div className="px-3.5 py-2.5 sm:px-6 sm:py-3.5 bg-slate-50/90 dark:bg-[#0D1628] border-b border-slate-200/80 dark:border-slate-800 flex items-center justify-between gap-2 min-w-0">
+                <div className="flex items-center gap-1.5 min-w-0 text-xs sm:text-sm font-mono font-semibold text-[#1E3A5F] dark:text-sky-300 tabular-nums">
+                  <span className="shrink-0">
+                    Q {currentIndex + 1}/{questions.length}
                   </span>
-                )}
+                  <span aria-hidden="true" className="shrink-0 text-slate-400 dark:text-slate-600">
+                    ·
+                  </span>
+                  <span className="truncate sm:hidden">Book {currentQuestion.book}</span>
+                  <span className="hidden sm:inline truncate">
+                    {BOOK_SHORT_NAMES[currentQuestion.book]}
+                  </span>
+                </div>
+
+                <div className="flex items-center gap-2 shrink-0">
+                  {isMarked && (
+                    <span className="inline-flex items-center gap-1 text-xs font-semibold text-amber-900 dark:text-amber-300 whitespace-nowrap">
+                      <Bookmark className="h-3.5 w-3.5 fill-current shrink-0" aria-hidden="true" />
+                      <span>Marked</span>
+                    </span>
+                  )}
+                  <span className="text-[11px] sm:text-xs font-mono text-slate-700 dark:text-slate-300 tabular-nums whitespace-nowrap">
+                    {selectedOption !== undefined
+                      ? `Ans: (${OPTION_LABELS[selectedOption]})`
+                      : 'Not answered'}
+                  </span>
+                </div>
               </div>
 
-              <div className="mt-3 text-xs sm:text-sm text-slate-700 dark:text-slate-300">
-                {currentQuestion.unit}
-                {currentQuestion.chapter && currentQuestion.chapter !== currentQuestion.unit && (
-                  <span> · {currentQuestion.chapter}</span>
-                )}
-              </div>
+              {/* Card Body */}
+              <div className="p-3.5 sm:p-6 min-w-0">
+                {/* Concise Topic Line */}
+                <div className="text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-snug truncate sm:whitespace-normal">
+                  {currentQuestion.unit}
+                  {currentQuestion.chapter && currentQuestion.chapter !== currentQuestion.unit && (
+                    <span className="hidden sm:inline"> · {currentQuestion.chapter}</span>
+                  )}
+                </div>
 
-              {/* Question Prompt */}
-              <h1 className="mt-3.5 text-lg sm:text-xl font-bold text-slate-900 dark:text-slate-50 leading-relaxed">
-                {currentQuestion.question}
-              </h1>
+                {/* Question Prompt */}
+                <h1 className="mt-2 sm:mt-3 text-base sm:text-xl font-bold text-slate-900 dark:text-slate-50 leading-snug sm:leading-relaxed [overflow-wrap:anywhere]">
+                  {currentQuestion.question}
+                </h1>
 
-              {/* 4 MCQ Options */}
-              <div
-                role="radiogroup"
-                aria-label={`Options for Question ${currentIndex + 1}`}
-                className="mt-6 space-y-3"
-              >
-                {currentQuestion.options.map((optionText, optIndex) => {
-                  const isSelected = selectedOption === optIndex;
-                  return (
-                    <button
-                      key={optIndex}
-                      type="button"
-                      role="radio"
-                      aria-checked={isSelected}
-                      onClick={() => handleSelectOption(optIndex)}
-                      className={`w-full min-h-[54px] text-left px-4 py-3.5 rounded-xl border-2 transition-colors flex items-start gap-3.5 cursor-pointer ${
-                        isSelected
-                          ? 'border-[#1E3A5F] dark:border-sky-400 bg-[#1E3A5F]/8 dark:bg-sky-400/15 text-slate-950 dark:text-white'
-                          : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-[#0F172A] text-slate-900 dark:text-slate-100 hover:border-slate-400 dark:hover:border-slate-500'
-                      }`}
-                    >
-                      <span
-                        className={`mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-sm font-bold transition-colors ${
-                          isSelected
-                            ? 'bg-[#1E3A5F] dark:bg-sky-400 text-white dark:text-slate-950'
-                            : 'bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200'
-                        }`}
-                        aria-hidden="true"
-                      >
-                        {OPTION_LABELS[optIndex]}
-                      </span>
-                      <span className="flex-1 text-base leading-relaxed font-medium">
-                        {optionText}
-                      </span>
-                      {isSelected && (
-                        <Check
-                          className="mt-1 h-5 w-5 shrink-0 text-[#1E3A5F] dark:text-sky-300"
-                          aria-hidden="true"
-                        />
-                      )}
-                    </button>
-                  );
-                })}
-              </div>
-
-              {/* Mobile Clear Response Row (keeps sticky mobile bottom bar uncluttered) */}
-              <div className="mt-5 flex items-center justify-between gap-3 lg:hidden">
-                <button
-                  type="button"
-                  disabled={selectedOption === undefined}
-                  onClick={handleClearResponse}
-                  className="inline-flex items-center gap-1.5 min-h-[44px] px-3 rounded-lg border border-slate-300 dark:border-slate-700 text-sm font-semibold text-slate-800 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer"
+                {/* 4 MCQ Options */}
+                <div
+                  role="radiogroup"
+                  aria-label={`Options for Question ${currentIndex + 1}`}
+                  className="mt-3.5 sm:mt-5 space-y-2 sm:space-y-3"
                 >
-                  <Eraser className="h-4 w-4" aria-hidden="true" />
-                  <span>Clear Response</span>
-                </button>
+                  {currentQuestion.options.map((optionText, optIndex) => {
+                    const isSelected = selectedOption === optIndex;
+                    return (
+                      <button
+                        key={optIndex}
+                        type="button"
+                        role="radio"
+                        aria-checked={isSelected}
+                        onClick={() => handleSelectOption(optIndex)}
+                        className={`w-full max-w-full min-w-0 min-h-[48px] sm:min-h-[54px] text-left px-3 py-2.5 sm:px-4 sm:py-3.5 rounded-xl border-2 transition-colors flex items-start gap-2.5 sm:gap-3.5 cursor-pointer ${
+                          isSelected
+                            ? 'border-[#1E3A5F] dark:border-sky-400 bg-[#1E3A5F]/8 dark:bg-sky-400/15 text-slate-950 dark:text-white'
+                            : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-[#0F172A] text-slate-900 dark:text-slate-100 hover:border-slate-400 dark:hover:border-slate-500 active:bg-slate-50 dark:active:bg-slate-800/80'
+                        }`}
+                      >
+                        <span
+                          className={`mt-0.5 flex h-6 w-6 sm:h-7 sm:w-7 shrink-0 items-center justify-center rounded-md sm:rounded-lg text-xs sm:text-sm font-bold transition-colors ${
+                            isSelected
+                              ? 'bg-[#1E3A5F] dark:bg-sky-400 text-white dark:text-slate-950'
+                              : 'bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200'
+                          }`}
+                          aria-hidden="true"
+                        >
+                          {OPTION_LABELS[optIndex]}
+                        </span>
+                        <span className="flex-1 min-w-0 text-[15px] sm:text-base leading-snug sm:leading-relaxed font-medium [overflow-wrap:anywhere]">
+                          {optionText}
+                        </span>
+                        {isSelected && (
+                          <Check
+                            className="mt-0.5 h-4 w-4 sm:h-5 sm:w-5 shrink-0 text-[#1E3A5F] dark:text-sky-300"
+                            aria-hidden="true"
+                          />
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
 
-                <span className="text-xs font-mono text-slate-700 dark:text-slate-300 tabular-nums">
-                  {selectedOption !== undefined
-                    ? `Selected: (${OPTION_LABELS[selectedOption]})`
-                    : 'Not answered'}
-                </span>
-              </div>
-
-              {/* Desktop Action Bar */}
-              <div className="hidden lg:flex items-center justify-between gap-3 mt-7 pt-5 border-t border-slate-100 dark:border-slate-800">
-                <div className="flex items-center gap-2.5">
-                  <button
-                    type="button"
-                    onClick={handleToggleMark}
-                    aria-pressed={isMarked}
-                    className={`inline-flex items-center gap-2 min-h-[46px] px-4 rounded-lg border text-sm font-semibold transition-colors cursor-pointer ${
-                      isMarked
-                        ? 'border-amber-700 dark:border-amber-400 bg-amber-50 dark:bg-amber-950/60 text-amber-950 dark:text-amber-200'
-                        : 'border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800'
-                    }`}
-                  >
-                    <Bookmark className={`h-4 w-4 ${isMarked ? 'fill-current' : ''}`} aria-hidden="true" />
-                    <span>{isMarked ? 'Marked' : 'Mark for Review'}</span>
-                  </button>
-
+                {/* Mobile Compact Clear Row inside Card */}
+                <div className="mt-3.5 pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2 lg:hidden">
                   <button
                     type="button"
                     disabled={selectedOption === undefined}
                     onClick={handleClearResponse}
-                    className="inline-flex items-center gap-2 min-h-[46px] px-4 rounded-lg border border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 text-sm font-semibold transition-colors disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer"
+                    className="inline-flex items-center gap-1.5 min-h-[40px] px-3 rounded-lg border border-slate-300 dark:border-slate-700 text-xs font-semibold text-slate-800 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer shrink-0"
                   >
-                    <Eraser className="h-4 w-4" aria-hidden="true" />
-                    <span>Clear</span>
+                    <Eraser className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                    <span>Clear Response</span>
                   </button>
+
+                  <span className="text-[11px] font-mono text-slate-700 dark:text-slate-300 tabular-nums truncate">
+                    {answeredCount}/{questions.length} Done
+                  </span>
                 </div>
 
-                <div className="flex items-center gap-2.5">
-                  <button
-                    type="button"
-                    disabled={currentIndex === 0}
-                    onClick={handlePrev}
-                    className="inline-flex items-center gap-1.5 min-h-[46px] px-4 rounded-lg border border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800 text-sm font-semibold transition-colors disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer"
-                  >
-                    <ChevronLeft className="h-4 w-4" aria-hidden="true" />
-                    <span>Previous</span>
-                  </button>
+                {/* Desktop Action Bar */}
+                <div className="hidden lg:flex items-center justify-between gap-3 mt-6 pt-5 border-t border-slate-100 dark:border-slate-800">
+                  <div className="flex items-center gap-2.5">
+                    <button
+                      type="button"
+                      onClick={handleToggleMark}
+                      aria-pressed={isMarked}
+                      className={`inline-flex items-center gap-2 min-h-[46px] px-4 rounded-lg border text-sm font-semibold transition-colors cursor-pointer ${
+                        isMarked
+                          ? 'border-amber-700 dark:border-amber-400 bg-amber-50 dark:bg-amber-950/60 text-amber-950 dark:text-amber-200'
+                          : 'border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800'
+                      }`}
+                    >
+                      <Bookmark className={`h-4 w-4 ${isMarked ? 'fill-current' : ''}`} aria-hidden="true" />
+                      <span>{isMarked ? 'Marked' : 'Mark for Review'}</span>
+                    </button>
 
-                  {currentIndex < questions.length - 1 ? (
                     <button
                       type="button"
-                      onClick={handleNext}
-                      className="inline-flex items-center gap-1.5 min-h-[46px] px-5 rounded-lg bg-[#1E3A5F] hover:bg-[#162C49] dark:bg-sky-400 dark:hover:bg-sky-300 text-white dark:text-slate-950 text-sm font-semibold transition-colors cursor-pointer"
+                      disabled={selectedOption === undefined}
+                      onClick={handleClearResponse}
+                      className="inline-flex items-center gap-2 min-h-[46px] px-4 rounded-lg border border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 text-sm font-semibold transition-colors disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer"
                     >
-                      <span>Save &amp; Next</span>
-                      <ChevronRight className="h-4 w-4" aria-hidden="true" />
+                      <Eraser className="h-4 w-4" aria-hidden="true" />
+                      <span>Clear</span>
                     </button>
-                  ) : (
+                  </div>
+
+                  <div className="flex items-center gap-2.5">
                     <button
                       type="button"
-                      onClick={() => setShowSubmitModal(true)}
-                      className="inline-flex items-center gap-1.5 min-h-[46px] px-5 rounded-lg bg-emerald-800 hover:bg-emerald-900 dark:bg-emerald-400 dark:hover:bg-emerald-300 text-white dark:text-slate-950 text-sm font-semibold transition-colors cursor-pointer"
+                      disabled={currentIndex === 0}
+                      onClick={handlePrev}
+                      className="inline-flex items-center gap-1.5 min-h-[46px] px-4 rounded-lg border border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800 text-sm font-semibold transition-colors disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer"
                     >
-                      <Send className="h-4 w-4" aria-hidden="true" />
-                      <span>Submit Test</span>
+                      <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+                      <span>Previous</span>
                     </button>
-                  )}
+
+                    {currentIndex < questions.length - 1 ? (
+                      <button
+                        type="button"
+                        onClick={handleNext}
+                        className="inline-flex items-center gap-1.5 min-h-[46px] px-5 rounded-lg bg-[#1E3A5F] hover:bg-[#162C49] dark:bg-sky-400 dark:hover:bg-sky-300 text-white dark:text-slate-950 text-sm font-semibold transition-colors cursor-pointer"
+                      >
+                        <span>Save &amp; Next</span>
+                        <ChevronRight className="h-4 w-4" aria-hidden="true" />
+                      </button>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => setShowSubmitModal(true)}
+                        className="inline-flex items-center gap-1.5 min-h-[46px] px-5 rounded-lg bg-emerald-800 hover:bg-emerald-900 dark:bg-emerald-400 dark:hover:bg-emerald-300 text-white dark:text-slate-950 text-sm font-semibold transition-colors cursor-pointer"
+                      >
+                        <Send className="h-4 w-4" aria-hidden="true" />
+                        <span>Submit Test</span>
+                      </button>
+                    )}
+                  </div>
                 </div>
               </div>
             </article>
@@ -609,7 +645,7 @@ export function MockTestRunner({
           {/* Desktop Question Palette Sidebar */}
           <aside
             aria-label="Question navigator"
-            className="hidden lg:block w-80 shrink-0 sticky top-20 bg-white dark:bg-[#111B2E] border border-slate-200 dark:border-slate-800 rounded-xl p-4"
+            className="hidden lg:block w-80 shrink-0 sticky top-[calc(4.75rem+env(safe-area-inset-top))] bg-white dark:bg-[#111B2E] border border-slate-200 dark:border-slate-800 rounded-xl p-4"
           >
             <div className="flex items-center justify-between mb-3">
               <h2 className="text-sm font-bold uppercase tracking-wider text-slate-900 dark:text-slate-100">
@@ -625,39 +661,41 @@ export function MockTestRunner({
       </main>
 
       {/* Mobile Compact Sticky Bottom Thumb Bar */}
-      <div className="lg:hidden fixed bottom-0 inset-x-0 z-30 pb-[env(safe-area-inset-bottom)] bg-white/95 dark:bg-[#0F172A]/95 backdrop-blur-sm border-t border-slate-200 dark:border-slate-800">
-        <div className="px-3 h-16 flex items-center justify-between gap-2">
+      <div className="fixed-nav-surface lg:hidden fixed bottom-0 inset-x-0 z-40 w-full max-w-full overflow-x-clip pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] bg-white/95 dark:bg-[#0F172A]/95 border-t border-slate-200/90 dark:border-slate-800 shadow-[0_-1px_3px_rgba(15,23,42,0.06)] dark:shadow-[0_-1px_3px_rgba(0,0,0,0.4)]">
+        <div className="px-2.5 sm:px-4 h-14 flex items-center justify-between gap-1.5 sm:gap-2 min-w-0">
           <button
             type="button"
             disabled={currentIndex === 0}
             onClick={handlePrev}
-            className="inline-flex items-center justify-center min-h-[46px] px-3 rounded-lg border border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-100 text-sm font-semibold disabled:opacity-40 cursor-pointer"
+            className="inline-flex items-center justify-center gap-1 h-10 w-10 sm:h-11 sm:w-auto sm:px-3.5 rounded-lg border border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-100 text-sm font-semibold disabled:opacity-40 cursor-pointer shrink-0"
             aria-label="Previous question"
           >
             <ChevronLeft className="h-5 w-5" aria-hidden="true" />
-            <span className="sr-only sm:not-sr-only">Prev</span>
+            <span className="hidden sm:inline">Prev</span>
           </button>
 
           <button
             type="button"
             onClick={handleToggleMark}
             aria-pressed={isMarked}
-            className={`inline-flex items-center justify-center gap-1 min-h-[46px] px-3 rounded-lg border text-xs font-semibold cursor-pointer ${
+            aria-label={isMarked ? 'Unmark question for review' : 'Mark question for review'}
+            className={`inline-flex items-center justify-center gap-1 h-10 w-10 sm:h-11 min-[390px]:w-auto min-[390px]:px-3 rounded-lg border text-xs font-semibold cursor-pointer shrink-0 ${
               isMarked
                 ? 'border-amber-700 dark:border-amber-400 bg-amber-50 dark:bg-amber-950/60 text-amber-950 dark:text-amber-200'
                 : 'border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-100'
             }`}
           >
-            <Bookmark className={`h-4 w-4 ${isMarked ? 'fill-current' : ''}`} aria-hidden="true" />
-            <span>{isMarked ? 'Marked' : 'Mark'}</span>
+            <Bookmark className={`h-4 w-4 shrink-0 ${isMarked ? 'fill-current' : ''}`} aria-hidden="true" />
+            <span className="hidden min-[390px]:inline">{isMarked ? 'Marked' : 'Mark'}</span>
           </button>
 
           <button
             type="button"
             onClick={() => setIsMobilePaletteOpen(true)}
-            className="inline-flex items-center justify-center gap-1.5 min-h-[46px] px-3 rounded-lg border border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-100 text-xs font-semibold font-mono tabular-nums cursor-pointer"
+            aria-label={`Open question navigator, ${answeredCount} of ${questions.length} answered`}
+            className="inline-flex items-center justify-center gap-1.5 h-10 sm:h-11 px-2.5 sm:px-3.5 rounded-lg border border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-100 text-xs font-semibold font-mono tabular-nums cursor-pointer shrink-0"
           >
-            <LayoutGrid className="h-4 w-4 text-[#1E3A5F] dark:text-sky-300" aria-hidden="true" />
+            <LayoutGrid className="h-4 w-4 text-[#1E3A5F] dark:text-sky-300 shrink-0" aria-hidden="true" />
             <span>
               {answeredCount}/{questions.length}
             </span>
@@ -667,18 +705,18 @@ export function MockTestRunner({
             <button
               type="button"
               onClick={handleNext}
-              className="flex-1 inline-flex items-center justify-center gap-1 min-h-[46px] px-4 rounded-lg bg-[#1E3A5F] hover:bg-[#162C49] dark:bg-sky-400 dark:hover:bg-sky-300 text-white dark:text-slate-950 text-sm font-semibold cursor-pointer"
+              className="flex-1 min-w-0 inline-flex items-center justify-center gap-1 h-10 sm:h-11 px-3 sm:px-4 rounded-lg bg-[#1E3A5F] hover:bg-[#162C49] active:bg-[#102036] dark:bg-sky-400 dark:hover:bg-sky-300 text-white dark:text-slate-950 text-sm font-semibold cursor-pointer whitespace-nowrap"
             >
               <span>Next</span>
-              <ChevronRight className="h-4 w-4" aria-hidden="true" />
+              <ChevronRight className="h-4 w-4 shrink-0" aria-hidden="true" />
             </button>
           ) : (
             <button
               type="button"
               onClick={() => setShowSubmitModal(true)}
-              className="flex-1 inline-flex items-center justify-center gap-1.5 min-h-[46px] px-4 rounded-lg bg-emerald-800 dark:bg-emerald-400 text-white dark:text-slate-950 text-sm font-semibold cursor-pointer"
+              className="flex-1 min-w-0 inline-flex items-center justify-center gap-1.5 h-10 sm:h-11 px-3 sm:px-4 rounded-lg bg-emerald-800 dark:bg-emerald-400 text-white dark:text-slate-950 text-sm font-semibold cursor-pointer whitespace-nowrap"
             >
-              <Send className="h-4 w-4" aria-hidden="true" />
+              <Send className="h-4 w-4 shrink-0" aria-hidden="true" />
               <span>Submit</span>
             </button>
           )}
@@ -696,15 +734,16 @@ export function MockTestRunner({
             if (e.target === e.currentTarget) setIsMobilePaletteOpen(false);
           }}
         >
-          <div className="bg-white dark:bg-[#111B2E] border-t border-slate-200 dark:border-slate-800 rounded-t-2xl p-4 pb-[calc(1rem+env(safe-area-inset-bottom))] max-h-[82vh] flex flex-col">
-            <div className="flex items-center justify-between mb-3">
-              <h2 className="text-base font-bold text-slate-900 dark:text-slate-50">
-                Question Navigator ({answeredCount}/{questions.length})
+          <div className="w-full max-w-full overflow-hidden bg-white dark:bg-[#111B2E] border-t border-slate-200 dark:border-slate-800 rounded-t-2xl px-3.5 pt-2.5 pb-[calc(1rem+env(safe-area-inset-bottom))] max-h-[82dvh] flex flex-col">
+            <div className="mx-auto mb-2.5 h-1 w-10 rounded-full bg-slate-300 dark:bg-slate-700" aria-hidden="true" />
+            <div className="flex items-center justify-between gap-2 mb-3 shrink-0 min-w-0">
+              <h2 className="text-base font-bold text-slate-900 dark:text-slate-50 truncate">
+                Questions ({answeredCount}/{questions.length})
               </h2>
               <button
                 type="button"
                 onClick={() => setIsMobilePaletteOpen(false)}
-                className="inline-flex items-center justify-center h-11 w-11 rounded-lg text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+                className="inline-flex items-center justify-center h-10 w-10 rounded-lg text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer shrink-0"
                 aria-label="Close navigator"
               >
                 <X className="h-5 w-5" aria-hidden="true" />
@@ -718,7 +757,7 @@ export function MockTestRunner({
       {/* Submit Confirmation Modal */}
       {showSubmitModal && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/65 backdrop-blur-[2px]"
+          className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-950/65 backdrop-blur-[2px]"
           role="dialog"
           aria-modal="true"
           aria-labelledby="submit-modal-title"
@@ -726,10 +765,10 @@ export function MockTestRunner({
             if (e.target === e.currentTarget) setShowSubmitModal(false);
           }}
         >
-          <div className="w-full max-w-md bg-white dark:bg-[#111B2E] border border-slate-200 dark:border-slate-700 rounded-2xl p-6 shadow-2xl">
+          <div className="w-full max-w-md max-h-[90dvh] overflow-y-auto overscroll-contain bg-white dark:bg-[#111B2E] border border-slate-200 dark:border-slate-700 rounded-2xl p-5 sm:p-6 shadow-2xl">
             <h2
               id="submit-modal-title"
-              className="text-xl font-bold text-slate-900 dark:text-slate-50"
+              className="text-lg sm:text-xl font-bold text-slate-900 dark:text-slate-50"
             >
               Submit {test.title}?
             </h2>
@@ -737,43 +776,49 @@ export function MockTestRunner({
               Once submitted, your score and full answer key will be displayed immediately.
             </p>
 
-            <div className="mt-5 grid grid-cols-3 gap-2.5 text-center">
-              <div className="rounded-xl bg-slate-50 dark:bg-[#0B1220] border border-slate-200 dark:border-slate-800 p-3">
-                <div className="font-mono text-xl font-bold text-[#1E3A5F] dark:text-sky-300 tabular-nums">
+            <div className="mt-4 sm:mt-5 grid grid-cols-3 gap-2 text-center">
+              <div className="rounded-xl bg-slate-50 dark:bg-[#0B1220] border border-slate-200 dark:border-slate-800 px-2 py-2.5 min-w-0">
+                <div className="font-mono text-lg sm:text-xl font-bold text-[#1E3A5F] dark:text-sky-300 tabular-nums">
                   {answeredCount}
                 </div>
-                <div className="text-xs text-slate-700 dark:text-slate-300 mt-0.5">Answered</div>
+                <div className="text-[11px] sm:text-xs text-slate-700 dark:text-slate-300 mt-0.5 truncate">
+                  Answered
+                </div>
               </div>
-              <div className="rounded-xl bg-slate-50 dark:bg-[#0B1220] border border-slate-200 dark:border-slate-800 p-3">
-                <div className="font-mono text-xl font-bold text-slate-900 dark:text-slate-100 tabular-nums">
+              <div className="rounded-xl bg-slate-50 dark:bg-[#0B1220] border border-slate-200 dark:border-slate-800 px-2 py-2.5 min-w-0">
+                <div className="font-mono text-lg sm:text-xl font-bold text-slate-900 dark:text-slate-100 tabular-nums">
                   {unattemptedCount}
                 </div>
-                <div className="text-xs text-slate-700 dark:text-slate-300 mt-0.5">Unattempted</div>
+                <div className="text-[11px] sm:text-xs text-slate-700 dark:text-slate-300 mt-0.5 truncate">
+                  Skipped
+                </div>
               </div>
-              <div className="rounded-xl bg-slate-50 dark:bg-[#0B1220] border border-slate-200 dark:border-slate-800 p-3">
-                <div className="font-mono text-xl font-bold text-amber-900 dark:text-amber-300 tabular-nums">
+              <div className="rounded-xl bg-slate-50 dark:bg-[#0B1220] border border-slate-200 dark:border-slate-800 px-2 py-2.5 min-w-0">
+                <div className="font-mono text-lg sm:text-xl font-bold text-amber-900 dark:text-amber-300 tabular-nums">
                   {markedCount}
                 </div>
-                <div className="text-xs text-slate-700 dark:text-slate-300 mt-0.5">Marked</div>
+                <div className="text-[11px] sm:text-xs text-slate-700 dark:text-slate-300 mt-0.5 truncate">
+                  Marked
+                </div>
               </div>
             </div>
 
-            <div className="mt-3 text-sm font-mono text-slate-700 dark:text-slate-300 text-center tabular-nums">
+            <div className="mt-3 text-xs sm:text-sm font-mono text-slate-700 dark:text-slate-300 text-center tabular-nums">
               Time Remaining: {formatDurationClock(remainingSeconds)}
             </div>
 
-            <div className="mt-6 flex flex-col-reverse sm:flex-row gap-2.5">
+            <div className="mt-5 flex flex-col-reverse sm:flex-row gap-2.5">
               <button
                 type="button"
                 onClick={() => setShowSubmitModal(false)}
-                className="flex-1 min-h-[48px] px-4 rounded-lg border border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-100 font-semibold text-sm sm:text-base hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+                className="flex-1 min-h-[46px] px-4 rounded-lg border border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-100 font-semibold text-sm sm:text-base hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
               >
                 Continue Test
               </button>
               <button
                 type="button"
                 onClick={finishAndSubmit}
-                className="flex-1 min-h-[48px] px-4 rounded-lg bg-[#1E3A5F] hover:bg-[#162C49] dark:bg-sky-400 dark:hover:bg-sky-300 text-white dark:text-slate-950 font-semibold text-sm sm:text-base cursor-pointer"
+                className="flex-1 min-h-[46px] px-4 rounded-lg bg-[#1E3A5F] hover:bg-[#162C49] dark:bg-sky-400 dark:hover:bg-sky-300 text-white dark:text-slate-950 font-semibold text-sm sm:text-base cursor-pointer"
               >
                 Submit &amp; View Result
               </button>
@@ -785,7 +830,7 @@ export function MockTestRunner({
       {/* Pause & Exit Confirmation Modal */}
       {showExitModal && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/65 backdrop-blur-[2px]"
+          className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-950/65 backdrop-blur-[2px]"
           role="dialog"
           aria-modal="true"
           aria-labelledby="exit-modal-title"
@@ -793,10 +838,10 @@ export function MockTestRunner({
             if (e.target === e.currentTarget) setShowExitModal(false);
           }}
         >
-          <div className="w-full max-w-md bg-white dark:bg-[#111B2E] border border-slate-200 dark:border-slate-700 rounded-2xl p-6 shadow-2xl">
+          <div className="w-full max-w-md max-h-[90dvh] overflow-y-auto overscroll-contain bg-white dark:bg-[#111B2E] border border-slate-200 dark:border-slate-700 rounded-2xl p-5 sm:p-6 shadow-2xl">
             <h2
               id="exit-modal-title"
-              className="text-xl font-bold text-slate-900 dark:text-slate-50"
+              className="text-lg sm:text-xl font-bold text-slate-900 dark:text-slate-50"
             >
               Pause {test.title}?
             </h2>
@@ -808,11 +853,11 @@ export function MockTestRunner({
               ) are automatically saved on this device. You can resume anytime.
             </p>
 
-            <div className="mt-6 flex flex-col-reverse sm:flex-row gap-2.5">
+            <div className="mt-5 flex flex-col-reverse sm:flex-row gap-2.5">
               <button
                 type="button"
                 onClick={() => setShowExitModal(false)}
-                className="flex-1 min-h-[48px] px-4 rounded-lg border border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-100 font-semibold text-sm sm:text-base hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+                className="flex-1 min-h-[46px] px-4 rounded-lg border border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-100 font-semibold text-sm sm:text-base hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
               >
                 Keep Practicing
               </button>
@@ -822,7 +867,7 @@ export function MockTestRunner({
                   persistCurrentProgress();
                   onExit();
                 }}
-                className="flex-1 min-h-[48px] px-4 rounded-lg bg-[#1E3A5F] hover:bg-[#162C49] dark:bg-sky-400 dark:hover:bg-sky-300 text-white dark:text-slate-950 font-semibold text-sm sm:text-base cursor-pointer"
+                className="flex-1 min-h-[46px] px-4 rounded-lg bg-[#1E3A5F] hover:bg-[#162C49] dark:bg-sky-400 dark:hover:bg-sky-300 text-white dark:text-slate-950 font-semibold text-sm sm:text-base cursor-pointer"
               >
                 Save &amp; Exit
               </button>

@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertCircle,
+  ArrowRight,
   BookMarked,
   Check,
+  ClipboardCheck,
   Download,
   Search,
   Smartphone,
@@ -10,7 +12,25 @@ import {
   X,
 } from 'lucide-react';
 import { BookCard } from './components/BookCard';
+import { MockTestHub } from './components/MockTestHub';
+import { MockTestResult } from './components/MockTestResult';
+import { MockTestRunner } from './components/MockTestRunner';
 import { PdfPreviewModal } from './components/PdfPreviewModal';
+import {
+  clearProgress,
+  loadAllProgressMap,
+  loadHistoryMap,
+  loadMockTestQuestions,
+  loadProgress,
+  MockQuestion,
+  MockTestHistoryEntry,
+  MockTestMeta,
+  MockTestProgress,
+  MockTestResultRecord,
+  QUESTIONS_PER_MOCK,
+  saveCompletedResult,
+  TOTAL_MOCK_TESTS,
+} from './data/mockTests';
 import {
   STUDY_BOOKS,
   StudyBook,
@@ -24,6 +44,8 @@ import {
   TOTAL_UNITS,
 } from './data/pdfs';
 import { triggerPdfDownload } from './utils/download';
+
+type AppView = 'books' | 'mock-hub' | 'mock-running' | 'mock-result';
 
 const STORAGE_KEY = 'ncc_study_material_downloaded_ids_v1';
 const VALID_BOOK_IDS = new Set(STUDY_BOOKS.map((b) => b.id));
@@ -40,7 +62,15 @@ function loadSavedBookIds(): string[] {
   }
 }
 
+function getInitialView(): AppView {
+  if (typeof window !== 'undefined' && window.location.hash === '#mock-tests') {
+    return 'mock-hub';
+  }
+  return 'books';
+}
+
 export default function App() {
+  const [view, setView] = useState<AppView>(getInitialView);
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedBookId, setSelectedBookId] = useState<string>('all');
   const [previewBook, setPreviewBook] = useState<StudyBook | null>(null);
@@ -50,6 +80,18 @@ export default function App() {
     message: string;
   } | null>(null);
   const [downloadedIds, setDownloadedIds] = useState<string[]>(loadSavedBookIds);
+
+  // Mock Test state
+  const [mockHistoryMap, setMockHistoryMap] =
+    useState<Record<string, MockTestHistoryEntry>>(loadHistoryMap);
+  const [mockProgressMap, setMockProgressMap] =
+    useState<Record<string, MockTestProgress>>(loadAllProgressMap);
+  const [activeMockTest, setActiveMockTest] = useState<MockTestMeta | null>(null);
+  const [activeMockQuestions, setActiveMockQuestions] = useState<MockQuestion[]>([]);
+  const [activeInitialProgress, setActiveInitialProgress] = useState<MockTestProgress | null>(null);
+  const [activeMockResult, setActiveMockResult] = useState<MockTestResultRecord | null>(null);
+  const [loadingTestId, setLoadingTestId] = useState<string | null>(null);
+  const [mockError, setMockError] = useState<string | null>(null);
 
   const noticeTimerRef = useRef<number | null>(null);
   const downloadTimersRef = useRef<Record<string, number>>({});
@@ -61,6 +103,23 @@ export default function App() {
       // Ignore storage quota / private browsing restrictions
     }
   }, [downloadedIds]);
+
+  useEffect(() => {
+    const handleHashChange = () => {
+      if (window.location.hash === '#mock-tests') {
+        setView((prev) => (prev === 'mock-running' ? prev : 'mock-hub'));
+      } else if (
+        window.location.hash === '' ||
+        window.location.hash === '#top' ||
+        window.location.hash === '#books' ||
+        window.location.hash === '#guide'
+      ) {
+        setView((prev) => (prev === 'mock-running' ? prev : 'books'));
+      }
+    };
+    window.addEventListener('hashchange', handleHashChange);
+    return () => window.removeEventListener('hashchange', handleHashChange);
+  }, []);
 
   useEffect(() => {
     return () => {
@@ -124,6 +183,100 @@ export default function App() {
     }
   }, []);
 
+  const openBooksView = useCallback((scrollTargetId?: string) => {
+    setView('books');
+    setMockError(null);
+    if (window.location.hash === '#mock-tests') {
+      window.history.replaceState(null, '', scrollTargetId ? `#${scrollTargetId}` : '#top');
+    }
+    window.requestAnimationFrame(() => {
+      if (scrollTargetId) {
+        const el = document.getElementById(scrollTargetId);
+        if (el) {
+          el.scrollIntoView({ behavior: 'smooth' });
+          return;
+        }
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  }, []);
+
+  const openMockHub = useCallback(() => {
+    setPreviewBook(null);
+    setMockError(null);
+    setMockProgressMap(loadAllProgressMap());
+    setMockHistoryMap(loadHistoryMap());
+    setView('mock-hub');
+    if (window.location.hash !== '#mock-tests') {
+      window.history.replaceState(null, '', '#mock-tests');
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, []);
+
+  const handleStartMockTest = useCallback(async (test: MockTestMeta, mode: 'fresh' | 'resume') => {
+    setLoadingTestId(test.id);
+    setMockError(null);
+    try {
+      const questions = await loadMockTestQuestions(test);
+      if (mode === 'fresh') {
+        clearProgress(test.id);
+        setActiveInitialProgress(null);
+      } else {
+        setActiveInitialProgress(loadProgress(test.id));
+      }
+      setActiveMockTest(test);
+      setActiveMockQuestions(questions);
+      setActiveMockResult(null);
+      setView('mock-running');
+      window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+    } catch (err) {
+      setMockError(
+        err instanceof Error ? err.message : 'Unable to load mock test questions. Please try again.'
+      );
+    } finally {
+      setLoadingTestId(null);
+    }
+  }, []);
+
+  const handleViewLastResult = useCallback(
+    async (test: MockTestMeta) => {
+      const entry = mockHistoryMap[test.id];
+      if (!entry) return;
+      setLoadingTestId(test.id);
+      setMockError(null);
+      try {
+        const questions = await loadMockTestQuestions(test);
+        setActiveMockTest(test);
+        setActiveMockQuestions(questions);
+        setActiveMockResult(entry.lastResult);
+        setView('mock-result');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } catch (err) {
+        setMockError(
+          err instanceof Error ? err.message : 'Unable to load answer key. Please try again.'
+        );
+      } finally {
+        setLoadingTestId(null);
+      }
+    },
+    [mockHistoryMap]
+  );
+
+  const handleCompleteMockTest = useCallback((result: MockTestResultRecord) => {
+    const updatedHistory = saveCompletedResult(result);
+    setMockHistoryMap(updatedHistory);
+    setMockProgressMap(loadAllProgressMap());
+    setActiveMockResult(result);
+    setView('mock-result');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, []);
+
+  const handleExitMockTest = useCallback(() => {
+    setMockProgressMap(loadAllProgressMap());
+    setView('mock-hub');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, []);
+
   const filteredBooks = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     const baseList =
@@ -159,48 +312,105 @@ export default function App() {
   }, [searchQuery, selectedBookId]);
 
   const trimmedQuery = searchQuery.trim();
+  const isMockView = view === 'mock-hub' || view === 'mock-result';
+
+  // Full distraction-free exam runner view
+  if (view === 'mock-running' && activeMockTest && activeMockQuestions.length > 0) {
+    return (
+      <MockTestRunner
+        test={activeMockTest}
+        questions={activeMockQuestions}
+        initialProgress={activeInitialProgress}
+        onComplete={handleCompleteMockTest}
+        onExit={handleExitMockTest}
+      />
+    );
+  }
 
   return (
     <div className="min-h-screen flex flex-col bg-[#F8FAFC] text-[#0F172A] dark:bg-[#0B1220] dark:text-slate-100">
       {/* Skip Link for Keyboard Accessibility */}
       <a
-        href="#books"
+        href={isMockView ? '#top' : '#books'}
         className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:px-4 focus:py-2 focus:rounded-lg focus:bg-[#1E3A5F] dark:focus:bg-sky-400 focus:text-white dark:focus:text-slate-950 focus:text-sm focus:font-semibold"
       >
-        Skip to PDF Books
+        Skip to main content
       </a>
 
       {/* Clean Fixed Single-Row Top Bar with Mobile Safe-Area Support */}
       <header className="fixed top-0 inset-x-0 z-30 pt-[env(safe-area-inset-top)] bg-white/95 dark:bg-[#0F172A]/95 backdrop-blur-sm border-b border-slate-200 dark:border-slate-800">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-3 sm:gap-4">
-          <a
-            href="#top"
-            className="inline-flex items-center gap-2.5 min-h-[44px] text-slate-900 dark:text-slate-50 font-bold text-base tracking-tight whitespace-nowrap shrink-0 rounded-md"
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-2 sm:gap-4">
+          <button
+            type="button"
+            onClick={() => openBooksView()}
+            className="inline-flex items-center gap-2 sm:gap-2.5 min-h-[44px] text-slate-900 dark:text-slate-50 font-bold text-base tracking-tight whitespace-nowrap shrink-0 rounded-md cursor-pointer"
           >
             <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#1E3A5F] dark:bg-sky-400 text-white dark:text-slate-950">
               <BookMarked className="h-4 w-4" aria-hidden="true" />
             </span>
             <span>Study Material</span>
-          </a>
+          </button>
 
-          <nav aria-label="Primary navigation" className="flex items-center gap-3 sm:gap-7">
-            <a
-              href="#books"
-              className="inline-flex items-center min-h-[44px] px-1.5 text-sm sm:text-base font-medium text-slate-700 hover:text-slate-950 dark:text-slate-200 dark:hover:text-white transition-colors whitespace-nowrap shrink-0 rounded-md"
+          <nav aria-label="Primary navigation" className="flex items-center gap-2 sm:gap-7">
+            <button
+              type="button"
+              onClick={() => openBooksView('books')}
+              aria-current={view === 'books' ? 'page' : undefined}
+              className={`inline-flex items-center min-h-[44px] px-2 text-sm sm:text-base transition-colors whitespace-nowrap shrink-0 rounded-md cursor-pointer ${
+                view === 'books'
+                  ? 'font-bold text-[#1E3A5F] dark:text-sky-300'
+                  : 'font-medium text-slate-700 hover:text-slate-950 dark:text-slate-200 dark:hover:text-white'
+              }`}
             >
               PDF Books
-            </a>
-            <a
-              href="#guide"
-              className="inline-flex items-center min-h-[44px] px-1.5 text-sm sm:text-base font-medium text-slate-700 hover:text-slate-950 dark:text-slate-200 dark:hover:text-white transition-colors whitespace-nowrap shrink-0 rounded-md"
+            </button>
+
+            <button
+              type="button"
+              onClick={openMockHub}
+              aria-current={isMockView ? 'page' : undefined}
+              className={`inline-flex items-center gap-1.5 min-h-[44px] px-2.5 sm:px-3 rounded-lg text-sm sm:text-base transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                isMockView
+                  ? 'bg-[#1E3A5F] text-white dark:bg-sky-400 dark:text-slate-950 font-bold'
+                  : 'font-semibold text-[#1E3A5F] dark:text-sky-300 hover:bg-slate-100 dark:hover:bg-slate-800'
+              }`}
+            >
+              <ClipboardCheck className="h-4 w-4 shrink-0" aria-hidden="true" />
+              <span>Mock Test</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => openBooksView('guide')}
+              className="hidden sm:inline-flex items-center min-h-[44px] px-1.5 text-base font-medium text-slate-700 hover:text-slate-950 dark:text-slate-200 dark:hover:text-white transition-colors whitespace-nowrap shrink-0 rounded-md cursor-pointer"
             >
               Save Guide
-            </a>
+            </button>
           </nav>
         </div>
       </header>
 
       <main id="top" className="flex-1 pt-[calc(3.5rem+env(safe-area-inset-top))] sm:pt-16">
+        {view === 'mock-hub' ? (
+          <MockTestHub
+            historyMap={mockHistoryMap}
+            progressMap={mockProgressMap}
+            loadingTestId={loadingTestId}
+            errorMessage={mockError}
+            onStartTest={handleStartMockTest}
+            onViewLastResult={handleViewLastResult}
+            onBackToBooks={() => openBooksView('books')}
+          />
+        ) : view === 'mock-result' && activeMockTest && activeMockResult ? (
+          <MockTestResult
+            test={activeMockTest}
+            questions={activeMockQuestions}
+            result={activeMockResult}
+            onRetake={() => handleStartMockTest(activeMockTest, 'fresh')}
+            onBackToList={openMockHub}
+          />
+        ) : (
+          <>
         {/* Clean Editorial Hero */}
         <section className="bg-white dark:bg-[#0F172A] border-b border-slate-200 dark:border-slate-800">
           <div className="max-w-6xl mx-auto px-4 sm:px-6 py-7 sm:py-12">
@@ -293,6 +503,21 @@ export default function App() {
                       </span>
                     </>
                   )}
+                </div>
+
+                {/* Direct Entry Point to Mock Tests */}
+                <div className="pt-2">
+                  <button
+                    type="button"
+                    onClick={openMockHub}
+                    className="inline-flex items-center gap-2 min-h-[48px] px-5 py-2.5 rounded-lg bg-[#1E3A5F] hover:bg-[#162C49] active:bg-[#102036] dark:bg-sky-400 dark:hover:bg-sky-300 text-white dark:text-slate-950 font-semibold text-sm sm:text-base transition-colors cursor-pointer"
+                  >
+                    <ClipboardCheck className="h-4 w-4 shrink-0" aria-hidden="true" />
+                    <span>
+                      Mock Tests ({TOTAL_MOCK_TESTS} Sets · {QUESTIONS_PER_MOCK} MCQs · 2 Hrs)
+                    </span>
+                    <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  </button>
                 </div>
               </div>
             </div>
@@ -518,17 +743,19 @@ export default function App() {
             </div>
           </div>
         </section>
+          </>
+        )}
       </main>
 
       {/* Quiet Editorial Footer with Safe-Area Bottom Padding */}
       <footer className="bg-[#F8FAFC] dark:bg-[#0B1220] border-t border-slate-200 dark:border-slate-800 pb-[env(safe-area-inset-bottom)]">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 py-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-center sm:text-left text-sm text-slate-700 dark:text-slate-300">
           <div className="font-medium text-slate-900 dark:text-slate-100">
-            Study Material · NCC (SD/SW) Prashn-Uttar PDFs
+            Study Material · NCC (SD/SW) PDFs &amp; Mock Tests
           </div>
           <div className="font-mono tabular-nums">
-            Books 2, 4 &amp; 6 · {TOTAL_QUESTIONS.toLocaleString('en-US')} Questions · {TOTAL_PAGES}{' '}
-            Pages · Direct PDF Access
+            Books 2, 4 &amp; 6 · {TOTAL_QUESTIONS.toLocaleString('en-US')} Questions · {TOTAL_MOCK_TESTS}{' '}
+            Mock Tests · {TOTAL_PAGES} Pages
           </div>
         </div>
       </footer>

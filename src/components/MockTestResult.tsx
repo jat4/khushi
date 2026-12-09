@@ -100,114 +100,180 @@ export function MockTestResult({
     setPage(1);
   };
 
+  const scrollToReviewTop = () => {
+    const heading = document.getElementById('answer-review-section');
+    if (heading) {
+      heading.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    } else {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  };
+
   return (
-    <div className="max-w-6xl mx-auto px-4 sm:px-6 py-7 sm:py-11">
+    <div className="w-full max-w-6xl mx-auto px-3 sm:px-6 py-4 sm:py-9 overflow-x-clip">
       {/* Top Action Row */}
-      <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
+      <div className="grid grid-cols-2 sm:flex sm:items-center sm:justify-between gap-2.5 sm:gap-3 mb-4 sm:mb-6">
         <button
           type="button"
           onClick={onBackToList}
-          className="inline-flex items-center gap-2 min-h-[44px] px-3.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#111B2E] text-sm font-semibold text-slate-800 dark:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+          className="inline-flex items-center justify-center gap-1.5 sm:gap-2 min-h-[44px] min-w-0 px-3 sm:px-4 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#111B2E] text-sm font-semibold text-slate-800 dark:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors whitespace-nowrap cursor-pointer"
         >
-          <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-          <span>All Mock Tests</span>
+          <ArrowLeft className="h-4 w-4 shrink-0" aria-hidden="true" />
+          <span className="truncate">All Mock Tests</span>
         </button>
 
         <button
           type="button"
           onClick={onRetake}
-          className="inline-flex items-center gap-2 min-h-[44px] px-4 rounded-lg bg-[#1E3A5F] hover:bg-[#162C49] dark:bg-sky-400 dark:hover:bg-sky-300 text-white dark:text-slate-950 text-sm font-semibold cursor-pointer"
+          className="inline-flex items-center justify-center gap-1.5 sm:gap-2 min-h-[44px] min-w-0 px-3 sm:px-4 rounded-xl bg-[#1E3A5F] hover:bg-[#162C49] dark:bg-sky-400 dark:hover:bg-sky-300 text-white dark:text-slate-950 text-sm font-semibold transition-colors whitespace-nowrap cursor-pointer"
         >
-          <RotateCcw className="h-4 w-4" aria-hidden="true" />
-          <span>Retake {test.title}</span>
+          <RotateCcw className="h-4 w-4 shrink-0" aria-hidden="true" />
+          <span className="sm:hidden truncate">Retake Test</span>
+          <span className="hidden sm:inline truncate">Retake {test.title}</span>
         </button>
       </div>
 
       {/* Scorecard Summary */}
-      <section className="bg-white dark:bg-[#111B2E] border border-slate-200 dark:border-slate-800 rounded-2xl p-5 sm:p-8">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-5 pb-6 border-b border-slate-100 dark:border-slate-800">
-          <div>
-            <div className="font-mono text-sm font-semibold uppercase tracking-wider text-[#1E3A5F] dark:text-sky-300">
-              {test.title} · Exam Scorecard
+      <section className="w-full max-w-full overflow-hidden bg-white dark:bg-[#111B2E] border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-7 shadow-[0_1px_2px_rgba(15,23,42,0.04)] dark:shadow-none">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 sm:gap-6 pb-5 sm:pb-6 border-b border-slate-200/80 dark:border-slate-800">
+          <div className="min-w-0 flex-1">
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 font-mono text-sm font-semibold text-[#1E3A5F] dark:text-sky-300">
+              <span>{test.title}</span>
+              <span aria-hidden="true">·</span>
+              <span>Exam Scorecard</span>
             </div>
-            <h1 className="mt-1.5 text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-slate-50 tracking-tight">
+            <h1 className="mt-1.5 text-xl sm:text-3xl font-extrabold text-slate-900 dark:text-slate-50 tracking-tight leading-snug text-balance [overflow-wrap:anywhere]">
               {test.hindiSubtitle}
             </h1>
-            <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-slate-700 dark:text-slate-300 font-mono tabular-nums">
-              <span className="inline-flex items-center gap-1.5">
-                <Clock className="h-4 w-4 text-[#1E3A5F] dark:text-sky-300" aria-hidden="true" />
-                Time Taken: {formatDurationClock(result.timeTakenSeconds)}
+            <div className="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs sm:text-sm text-slate-700 dark:text-slate-300 font-mono tabular-nums">
+              <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
+                <Clock className="h-4 w-4 shrink-0 text-[#1E3A5F] dark:text-sky-300" aria-hidden="true" />
+                <span>Time: {formatDurationClock(result.timeTakenSeconds)}</span>
               </span>
-              <span aria-hidden="true">·</span>
-              <span>Accuracy: {accuracy}%</span>
+              <span aria-hidden="true" className="text-slate-400 dark:text-slate-600">
+                ·
+              </span>
+              <span className="whitespace-nowrap">
+                Attempted: {attempted}/{result.total}
+              </span>
+              <span aria-hidden="true" className="text-slate-400 dark:text-slate-600">
+                ·
+              </span>
+              <span className="whitespace-nowrap">Accuracy: {accuracy}%</span>
             </div>
           </div>
 
-          <div className="flex items-center gap-4 bg-[#F8FAFC] dark:bg-[#0B1220] border border-slate-200 dark:border-slate-800 rounded-xl px-5 py-4 self-start md:self-auto">
-            <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-[#1E3A5F] dark:bg-sky-400 text-white dark:text-slate-950 shrink-0">
-              <Trophy className="h-6 w-6" aria-hidden="true" />
+          {/* Primary Score Highlight Block */}
+          <div className="w-full md:w-auto md:min-w-[240px] shrink-0 rounded-xl bg-[#F8FAFC] dark:bg-[#0B1220] border border-slate-200 dark:border-slate-800 p-3.5 sm:px-5 sm:py-4">
+            <div className="flex items-center justify-between md:justify-start gap-3.5">
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="flex h-11 w-11 sm:h-12 sm:w-12 items-center justify-center rounded-xl bg-[#1E3A5F] dark:bg-sky-400 text-white dark:text-slate-950 shrink-0">
+                  <Trophy className="h-5 w-5 sm:h-6 sm:w-6" aria-hidden="true" />
+                </div>
+                <div className="min-w-0">
+                  <div className="text-xs font-semibold text-slate-600 dark:text-slate-300">
+                    Final Score
+                  </div>
+                  <div className="font-mono text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-slate-50 leading-tight tabular-nums whitespace-nowrap">
+                    {result.correct}
+                    <span className="text-base sm:text-lg font-bold text-slate-500 dark:text-slate-400">
+                      /{result.total}
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              <div className="md:ml-auto md:pl-3 md:border-l md:border-slate-200 dark:md:border-slate-800 text-right shrink-0">
+                <div className="font-mono text-xl sm:text-2xl font-extrabold text-[#1E3A5F] dark:text-sky-300 leading-tight tabular-nums">
+                  {result.percentage}%
+                </div>
+                <div className="text-xs font-medium text-slate-600 dark:text-slate-300">
+                  Score
+                </div>
+              </div>
             </div>
-            <div>
-              <div className="font-mono text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-slate-50 tabular-nums">
-                {result.correct} / {result.total}
-              </div>
-              <div className="text-sm font-semibold text-[#1E3A5F] dark:text-sky-300 font-mono tabular-nums">
-                {result.percentage}% Score
-              </div>
+
+            <div
+              className="mt-3 h-2 w-full rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden"
+              role="progressbar"
+              aria-label="Overall exam score percentage"
+              aria-valuenow={result.percentage}
+              aria-valuemin={0}
+              aria-valuemax={100}
+            >
+              <div
+                className="h-full rounded-full bg-[#1E3A5F] dark:bg-sky-400 transition-[width] duration-300"
+                style={{ width: `${Math.min(100, Math.max(0, result.percentage))}%` }}
+              />
             </div>
           </div>
         </div>
 
-        {/* 3 Stat Blocks */}
-        <div className="mt-6 grid grid-cols-3 gap-3 sm:gap-5">
-          <div className="rounded-xl border border-emerald-200 dark:border-emerald-800/70 bg-emerald-50/70 dark:bg-emerald-950/30 p-3.5 sm:p-4">
-            <div className="flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-emerald-950 dark:text-emerald-200">
-              <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
-              <span>Correct</span>
+        {/* 3 Stat Blocks — Zero Overflow on 320px+ Mobile */}
+        <div className="mt-4 sm:mt-6 grid grid-cols-3 gap-2 sm:gap-4">
+          <div className="min-w-0 rounded-xl border border-emerald-200 dark:border-emerald-800/70 bg-emerald-50/75 dark:bg-emerald-950/35 p-2.5 sm:p-4">
+            <div className="text-xs sm:text-sm font-semibold text-emerald-950 dark:text-emerald-200 truncate">
+              Correct
             </div>
-            <div className="mt-1.5 font-mono text-2xl sm:text-3xl font-extrabold text-emerald-950 dark:text-emerald-100 tabular-nums">
-              {result.correct}
-            </div>
-          </div>
-
-          <div className="rounded-xl border border-red-200 dark:border-red-800/70 bg-red-50/70 dark:bg-red-950/30 p-3.5 sm:p-4">
-            <div className="flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-red-950 dark:text-red-200">
-              <XCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
-              <span>Incorrect</span>
-            </div>
-            <div className="mt-1.5 font-mono text-2xl sm:text-3xl font-extrabold text-red-950 dark:text-red-100 tabular-nums">
-              {result.incorrect}
+            <div className="mt-1 sm:mt-1.5 flex items-center justify-between gap-1">
+              <span className="font-mono text-xl sm:text-3xl font-extrabold text-emerald-950 dark:text-emerald-100 leading-none tabular-nums">
+                {result.correct}
+              </span>
+              <CheckCircle2
+                className="h-4 w-4 sm:h-5 sm:w-5 shrink-0 text-emerald-700 dark:text-emerald-300"
+                aria-hidden="true"
+              />
             </div>
           </div>
 
-          <div className="rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0B1220] p-3.5 sm:p-4">
-            <div className="flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-slate-800 dark:text-slate-200">
-              <MinusCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
-              <span>Skipped</span>
+          <div className="min-w-0 rounded-xl border border-red-200 dark:border-red-800/70 bg-red-50/75 dark:bg-red-950/35 p-2.5 sm:p-4">
+            <div className="text-xs sm:text-sm font-semibold text-red-950 dark:text-red-200 truncate">
+              Incorrect
             </div>
-            <div className="mt-1.5 font-mono text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-slate-100 tabular-nums">
-              {result.unattempted}
+            <div className="mt-1 sm:mt-1.5 flex items-center justify-between gap-1">
+              <span className="font-mono text-xl sm:text-3xl font-extrabold text-red-950 dark:text-red-100 leading-none tabular-nums">
+                {result.incorrect}
+              </span>
+              <XCircle
+                className="h-4 w-4 sm:h-5 sm:w-5 shrink-0 text-red-700 dark:text-red-300"
+                aria-hidden="true"
+              />
+            </div>
+          </div>
+
+          <div className="min-w-0 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0B1220] p-2.5 sm:p-4">
+            <div className="text-xs sm:text-sm font-semibold text-slate-800 dark:text-slate-200 truncate">
+              Skipped
+            </div>
+            <div className="mt-1 sm:mt-1.5 flex items-center justify-between gap-1">
+              <span className="font-mono text-xl sm:text-3xl font-extrabold text-slate-900 dark:text-slate-100 leading-none tabular-nums">
+                {result.unattempted}
+              </span>
+              <MinusCircle
+                className="h-4 w-4 sm:h-5 sm:w-5 shrink-0 text-slate-600 dark:text-slate-400"
+                aria-hidden="true"
+              />
             </div>
           </div>
         </div>
 
         {/* Book-Wise Breakdown */}
-        <div className="mt-6 pt-6 border-t border-slate-100 dark:border-slate-800">
-          <h2 className="text-base font-bold text-slate-900 dark:text-slate-100 mb-3.5">
+        <div className="mt-5 sm:mt-6 pt-5 sm:pt-6 border-t border-slate-200/80 dark:border-slate-800">
+          <h2 className="text-base font-bold text-slate-900 dark:text-slate-100 mb-3">
             Book-Wise Performance
           </h2>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-3 sm:gap-4">
             {([2, 4, 6] as const).map((bnum) => {
               const st = bookStats[bnum];
               const pct = st.total > 0 ? Math.round((st.correct / st.total) * 100) : 0;
               return (
                 <div
                   key={bnum}
-                  className="rounded-xl border border-slate-200 dark:border-slate-800 bg-[#F8FAFC] dark:bg-[#0B1220] p-4"
+                  className="min-w-0 rounded-xl border border-slate-200 dark:border-slate-800 bg-[#F8FAFC] dark:bg-[#0B1220] p-3.5 sm:p-4"
                 >
-                  <div className="flex items-center justify-between text-sm font-semibold text-slate-900 dark:text-slate-100">
-                    <span>{BOOK_SHORT_NAMES[bnum]}</span>
-                    <span className="font-mono tabular-nums text-[#1E3A5F] dark:text-sky-300">
+                  <div className="flex items-center justify-between gap-2 text-sm font-semibold text-slate-900 dark:text-slate-100">
+                    <span className="min-w-0 truncate">{BOOK_SHORT_NAMES[bnum]}</span>
+                    <span className="shrink-0 font-mono tabular-nums text-[#1E3A5F] dark:text-sky-300">
                       {st.correct}/{st.total}
                     </span>
                   </div>
@@ -217,8 +283,9 @@ export function MockTestResult({
                       style={{ width: `${pct}%` }}
                     />
                   </div>
-                  <div className="mt-1.5 text-xs font-mono text-slate-700 dark:text-slate-300 tabular-nums">
-                    {pct}% score · {st.attempted} attempted
+                  <div className="mt-2 flex items-center justify-between gap-2 text-xs font-mono text-slate-700 dark:text-slate-300 tabular-nums">
+                    <span>{pct}% score</span>
+                    <span className="shrink-0">{st.attempted} attempted</span>
                   </div>
                 </div>
               );
@@ -228,30 +295,30 @@ export function MockTestResult({
       </section>
 
       {/* Answer Key & Question-by-Question Review */}
-      <section className="mt-8">
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-5">
-          <div>
+      <section id="answer-review-section" className="mt-6 sm:mt-8 w-full max-w-full">
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-3.5 sm:gap-4 mb-4 sm:mb-5">
+          <div className="min-w-0">
             <h2 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-slate-50 tracking-tight">
               Answer Key &amp; Review
             </h2>
-            <p className="mt-1 text-base text-slate-700 dark:text-slate-300">
+            <p className="mt-1 text-base text-slate-700 dark:text-slate-300 tabular-nums">
               Showing {filteredItems.length} of {questions.length} questions.
             </p>
           </div>
 
-          <div className="flex flex-col sm:flex-row gap-2.5">
-            {/* Status Filter */}
+          <div className="w-full lg:w-auto flex flex-col sm:flex-row sm:flex-wrap gap-2 min-w-0">
+            {/* Status Filter — 2x2 on narrow phones for zero overflow, single row on sm+ */}
             <div
               role="group"
               aria-label="Filter answers by status"
-              className="grid grid-cols-4 sm:inline-flex gap-1 p-1 rounded-xl bg-slate-200/75 dark:bg-[#111B2E] border border-slate-200 dark:border-slate-800"
+              className="w-full sm:w-auto grid grid-cols-2 sm:inline-flex gap-1 p-1 rounded-xl bg-slate-200/75 dark:bg-[#111B2E] border border-slate-200 dark:border-slate-800"
             >
               {(
                 [
                   { id: 'all', label: `All (${questions.length})` },
                   { id: 'incorrect', label: `Wrong (${result.incorrect})` },
                   { id: 'correct', label: `Right (${result.correct})` },
-                  { id: 'unattempted', label: `Skip (${result.unattempted})` },
+                  { id: 'unattempted', label: `Skipped (${result.unattempted})` },
                 ] as const
               ).map((tab) => {
                 const active = statusFilter === tab.id;
@@ -261,7 +328,7 @@ export function MockTestResult({
                     type="button"
                     onClick={() => handleFilterChange(tab.id)}
                     aria-pressed={active}
-                    className={`min-h-[40px] px-2 sm:px-3 rounded-lg text-xs font-semibold whitespace-nowrap cursor-pointer transition-colors ${
+                    className={`min-h-[40px] min-w-0 px-2.5 sm:px-3 rounded-lg text-xs font-semibold whitespace-nowrap truncate cursor-pointer transition-colors tabular-nums ${
                       active
                         ? 'bg-white dark:bg-sky-400 text-slate-900 dark:text-slate-950 shadow-xs'
                         : 'text-slate-700 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white'
@@ -277,14 +344,14 @@ export function MockTestResult({
             <div
               role="group"
               aria-label="Filter answers by book"
-              className="grid grid-cols-4 sm:inline-flex gap-1 p-1 rounded-xl bg-slate-200/75 dark:bg-[#111B2E] border border-slate-200 dark:border-slate-800"
+              className="w-full sm:w-auto grid grid-cols-4 sm:inline-flex gap-1 p-1 rounded-xl bg-slate-200/75 dark:bg-[#111B2E] border border-slate-200 dark:border-slate-800"
             >
               {(
                 [
-                  { id: 'all', label: 'All Books' },
-                  { id: 2, label: 'Book 2' },
-                  { id: 4, label: 'Book 4' },
-                  { id: 6, label: 'Book 6' },
+                  { id: 'all', shortLabel: 'All', fullLabel: 'All Books' },
+                  { id: 2, shortLabel: 'Book 2', fullLabel: 'Book 2' },
+                  { id: 4, shortLabel: 'Book 4', fullLabel: 'Book 4' },
+                  { id: 6, shortLabel: 'Book 6', fullLabel: 'Book 6' },
                 ] as const
               ).map((tab) => {
                 const active = bookFilter === tab.id;
@@ -294,13 +361,14 @@ export function MockTestResult({
                     type="button"
                     onClick={() => handleBookFilterChange(tab.id)}
                     aria-pressed={active}
-                    className={`min-h-[40px] px-2 sm:px-3 rounded-lg text-xs font-semibold whitespace-nowrap cursor-pointer transition-colors ${
+                    className={`min-h-[40px] min-w-0 px-2 sm:px-3 rounded-lg text-xs font-semibold whitespace-nowrap truncate cursor-pointer transition-colors ${
                       active
                         ? 'bg-white dark:bg-sky-400 text-slate-900 dark:text-slate-950 shadow-xs'
                         : 'text-slate-700 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white'
                     }`}
                   >
-                    {tab.label}
+                    <span className="sm:hidden">{tab.shortLabel}</span>
+                    <span className="hidden sm:inline">{tab.fullLabel}</span>
                   </button>
                 );
               })}
@@ -309,7 +377,7 @@ export function MockTestResult({
         </div>
 
         {visibleItems.length === 0 ? (
-          <div className="bg-white dark:bg-[#111B2E] border border-slate-200 dark:border-slate-800 rounded-xl p-8 text-center">
+          <div className="bg-white dark:bg-[#111B2E] border border-slate-200 dark:border-slate-800 rounded-2xl p-6 sm:p-8 text-center">
             <p className="text-base font-semibold text-slate-900 dark:text-slate-100">
               No questions match this filter.
             </p>
@@ -320,116 +388,139 @@ export function MockTestResult({
                 setBookFilter('all');
                 setPage(1);
               }}
-              className="mt-4 inline-flex items-center min-h-[44px] px-4 rounded-lg border border-slate-300 dark:border-slate-700 text-sm font-semibold text-slate-800 dark:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+              className="mt-4 inline-flex items-center justify-center min-h-[44px] px-4 rounded-xl border border-slate-300 dark:border-slate-700 text-sm font-semibold text-slate-800 dark:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
             >
               Reset Filters
             </button>
           </div>
         ) : (
-          <div className="space-y-4">
+          <div className="pt-4 sm:pt-5 border-t border-slate-200 dark:border-slate-800 divide-y divide-slate-300/90 dark:divide-slate-700/80">
             {visibleItems.map(({ q, idx, selected, status }) => (
-              <article
-                key={q.id}
-                className="bg-white dark:bg-[#111B2E] border border-slate-200 dark:border-slate-800 rounded-xl p-5"
-              >
-                <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-mono text-slate-700 dark:text-slate-300">
-                  <span>
-                    Q{idx + 1} · {BOOK_SHORT_NAMES[q.book]} · {q.unit}
-                  </span>
-                  {status === 'correct' && (
-                    <span className="inline-flex items-center gap-1 font-sans font-semibold text-emerald-800 dark:text-emerald-300">
-                      <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
-                      Correct
-                    </span>
-                  )}
-                  {status === 'incorrect' && (
-                    <span className="inline-flex items-center gap-1 font-sans font-semibold text-red-800 dark:text-red-300">
-                      <XCircle className="h-4 w-4" aria-hidden="true" />
-                      Incorrect
-                    </span>
-                  )}
-                  {status === 'unattempted' && (
-                    <span className="inline-flex items-center gap-1 font-sans font-semibold text-slate-700 dark:text-slate-300">
-                      <MinusCircle className="h-4 w-4" aria-hidden="true" />
-                      Unattempted
-                    </span>
-                  )}
-                </div>
+              <div key={q.id} className="py-5 first:pt-0 last:pb-0 sm:py-6">
+                <article className="w-full max-w-full overflow-hidden bg-white dark:bg-[#111B2E] border border-slate-300 dark:border-slate-700 rounded-2xl">
+                  {/* Compact Question Review Header Strip */}
+                  <div className="flex items-center justify-between gap-2 px-3.5 sm:px-5 py-2.5 bg-slate-100/90 dark:bg-[#162238] border-b border-slate-300/80 dark:border-slate-700 text-xs">
+                    <div className="flex items-center gap-1.5 min-w-0 font-mono font-semibold text-slate-700 dark:text-slate-300 tabular-nums">
+                      <span className="shrink-0 font-bold text-[#1E3A5F] dark:text-sky-300">
+                        Q{idx + 1}
+                      </span>
+                      <span aria-hidden="true" className="text-slate-400 dark:text-slate-500 shrink-0">
+                        ·
+                      </span>
+                      <span className="sm:hidden truncate">Book {q.book}</span>
+                      <span className="hidden sm:inline truncate">{BOOK_SHORT_NAMES[q.book]}</span>
+                    </div>
 
-                <h3 className="mt-2.5 text-base sm:text-lg font-bold text-slate-900 dark:text-slate-50 leading-relaxed">
-                  {q.question}
-                </h3>
+                    {status === 'correct' && (
+                      <span className="inline-flex items-center gap-1 shrink-0 font-semibold text-emerald-800 dark:text-emerald-300">
+                        <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
+                        <span>Correct</span>
+                      </span>
+                    )}
+                    {status === 'incorrect' && (
+                      <span className="inline-flex items-center gap-1 shrink-0 font-semibold text-red-800 dark:text-red-300">
+                        <XCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
+                        <span>Incorrect</span>
+                      </span>
+                    )}
+                    {status === 'unattempted' && (
+                      <span className="inline-flex items-center gap-1 shrink-0 font-semibold text-slate-700 dark:text-slate-300">
+                        <MinusCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
+                        <span>Skipped</span>
+                      </span>
+                    )}
+                  </div>
 
-                <div className="mt-3.5 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                  {q.options.map((opt, oi) => {
-                    const isCorrectOpt = oi === q.correctIndex;
-                    const isUserWrong = selected === oi && oi !== q.correctIndex;
+                  {/* Review Card Body */}
+                  <div className="p-3.5 sm:p-5">
+                    <div className="text-xs font-medium text-slate-600 dark:text-slate-300 truncate sm:whitespace-normal">
+                      {q.unit}
+                    </div>
 
-                    let boxClass =
-                      'border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0B1220] text-slate-800 dark:text-slate-200';
-                    if (isCorrectOpt) {
-                      boxClass =
-                        'border-emerald-600 dark:border-emerald-400 bg-emerald-50 dark:bg-emerald-950/45 text-emerald-950 dark:text-emerald-100 font-semibold';
-                    } else if (isUserWrong) {
-                      boxClass =
-                        'border-red-600 dark:border-red-400 bg-red-50 dark:bg-red-950/45 text-red-950 dark:text-red-100 font-semibold';
-                    }
+                    <h3 className="mt-1.5 text-base sm:text-lg font-bold text-slate-900 dark:text-slate-50 leading-relaxed min-w-0 [overflow-wrap:anywhere]">
+                      {q.question}
+                    </h3>
 
-                    return (
-                      <div
-                        key={oi}
-                        className={`rounded-lg border px-3.5 py-2.5 text-sm sm:text-base flex items-start justify-between gap-2 ${boxClass}`}
-                      >
-                        <span>
-                          <span className="font-bold mr-1.5">({OPTION_LABELS[oi]})</span>
-                          {opt}
+                    <div className="mt-3.5 pt-3.5 border-t border-slate-100 dark:border-slate-800/80 grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-2.5">
+                      {q.options.map((opt, oi) => {
+                        const isCorrectOpt = oi === q.correctIndex;
+                        const isUserWrong = selected === oi && oi !== q.correctIndex;
+
+                        let boxClass =
+                          'border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0B1220] text-slate-800 dark:text-slate-200';
+                        if (isCorrectOpt) {
+                          boxClass =
+                            'border-emerald-600 dark:border-emerald-400 bg-emerald-50 dark:bg-emerald-950/45 text-emerald-950 dark:text-emerald-100 font-semibold';
+                        } else if (isUserWrong) {
+                          boxClass =
+                            'border-red-600 dark:border-red-400 bg-red-50 dark:bg-red-950/45 text-red-950 dark:text-red-100 font-semibold';
+                        }
+
+                        return (
+                          <div
+                            key={oi}
+                            className={`min-w-0 overflow-hidden rounded-xl border px-3 sm:px-3.5 py-2.5 text-sm sm:text-base flex items-start justify-between gap-2 ${boxClass}`}
+                          >
+                            <span className="min-w-0 flex-1 leading-snug [overflow-wrap:anywhere]">
+                              <span className="font-bold mr-1.5">({OPTION_LABELS[oi]})</span>
+                              {opt}
+                            </span>
+                            {isCorrectOpt && (
+                              <span className="inline-flex items-center gap-1 text-xs font-semibold shrink-0 mt-0.5 whitespace-nowrap">
+                                <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
+                                <span>Answer</span>
+                              </span>
+                            )}
+                            {isUserWrong && (
+                              <span className="inline-flex items-center gap-1 text-xs font-semibold shrink-0 mt-0.5 whitespace-nowrap">
+                                <XCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
+                                <span>Yours</span>
+                              </span>
+                            )}
+                          </div>
+                        );
+                      })}
+                    </div>
+
+                    {q.explanation && (
+                      <p className="mt-3.5 pt-3 border-t border-slate-200/80 dark:border-slate-800 text-base text-slate-700 dark:text-slate-300 leading-relaxed [overflow-wrap:anywhere]">
+                        <span className="font-semibold text-slate-900 dark:text-slate-100">
+                          नोट:{' '}
                         </span>
-                        {isCorrectOpt && (
-                          <span className="inline-flex items-center gap-1 text-xs shrink-0 mt-0.5">
-                            <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
-                            <span>Answer</span>
-                          </span>
-                        )}
-                        {isUserWrong && (
-                          <span className="inline-flex items-center gap-1 text-xs shrink-0 mt-0.5">
-                            <XCircle className="h-4 w-4" aria-hidden="true" />
-                            <span>Yours</span>
-                          </span>
-                        )}
-                      </div>
-                    );
-                  })}
-                </div>
-
-                {q.explanation && (
-                  <p className="mt-3 pt-3 border-t border-slate-100 dark:border-slate-800 text-base text-slate-700 dark:text-slate-300 leading-relaxed">
-                    <span className="font-semibold text-slate-900 dark:text-slate-100">नोट: </span>
-                    {q.explanation}
-                  </p>
-                )}
-              </article>
+                        {q.explanation}
+                      </p>
+                    )}
+                  </div>
+                </article>
+              </div>
             ))}
           </div>
         )}
 
         {/* Pagination Controls */}
         {totalPages > 1 && (
-          <div className="mt-6 flex items-center justify-between gap-3">
+          <div className="mt-5 sm:mt-6 flex items-center justify-between gap-2 sm:gap-3">
             <button
               type="button"
               disabled={safePage <= 1}
               onClick={() => {
                 setPage((p) => Math.max(1, p - 1));
-                window.scrollTo({ top: 0, behavior: 'smooth' });
+                scrollToReviewTop();
               }}
-              className="inline-flex items-center gap-1.5 min-h-[44px] px-4 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#111B2E] text-sm font-semibold text-slate-800 dark:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-45 cursor-pointer"
+              className="inline-flex items-center justify-center gap-1 sm:gap-1.5 min-h-[44px] px-3 sm:px-4 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#111B2E] text-sm font-semibold text-slate-800 dark:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-45 whitespace-nowrap shrink-0 cursor-pointer"
             >
-              <ChevronLeft className="h-4 w-4" aria-hidden="true" />
-              <span>Previous</span>
+              <ChevronLeft className="h-4 w-4 shrink-0" aria-hidden="true" />
+              <span className="min-[400px]:hidden">Prev</span>
+              <span className="hidden min-[400px]:inline">Previous</span>
             </button>
 
-            <span className="font-mono text-sm text-slate-700 dark:text-slate-300 tabular-nums">
-              Page {safePage} of {totalPages}
+            <span className="font-mono text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-300 tabular-nums whitespace-nowrap">
+              <span className="min-[400px]:hidden">
+                {safePage} / {totalPages}
+              </span>
+              <span className="hidden min-[400px]:inline">
+                Page {safePage} of {totalPages}
+              </span>
             </span>
 
             <button
@@ -437,12 +528,12 @@ export function MockTestResult({
               disabled={safePage >= totalPages}
               onClick={() => {
                 setPage((p) => Math.min(totalPages, p + 1));
-                window.scrollTo({ top: 0, behavior: 'smooth' });
+                scrollToReviewTop();
               }}
-              className="inline-flex items-center gap-1.5 min-h-[44px] px-4 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#111B2E] text-sm font-semibold text-slate-800 dark:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-45 cursor-pointer"
+              className="inline-flex items-center justify-center gap-1 sm:gap-1.5 min-h-[44px] px-3 sm:px-4 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#111B2E] text-sm font-semibold text-slate-800 dark:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-45 whitespace-nowrap shrink-0 cursor-pointer"
             >
               <span>Next</span>
-              <ChevronRight className="h-4 w-4" aria-hidden="true" />
+              <ChevronRight className="h-4 w-4 shrink-0" aria-hidden="true" />
             </button>
           </div>
         )}

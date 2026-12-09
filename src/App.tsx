@@ -337,52 +337,54 @@ export default function App() {
         Skip to main content
       </a>
 
-      {/* Clean Fixed Single-Row Top Bar with Mobile Safe-Area Support */}
-      <header className="fixed top-0 inset-x-0 z-30 pt-[env(safe-area-inset-top)] bg-white/95 dark:bg-[#0F172A]/95 backdrop-blur-sm border-b border-slate-200 dark:border-slate-800">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-2 sm:gap-4">
+      {/* Clean Fixed Single-Row Top Bar with Mobile Safe-Area & Compositing Stability */}
+      <header className="fixed-nav-surface fixed top-0 inset-x-0 z-40 w-full pt-[env(safe-area-inset-top)] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] bg-white/95 dark:bg-[#0F172A]/95 border-b border-slate-200/90 dark:border-slate-800 shadow-[0_1px_2px_rgba(15,23,42,0.05)] dark:shadow-[0_1px_2px_rgba(0,0,0,0.35)]">
+        <div className="max-w-6xl mx-auto px-3 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-2 sm:gap-4">
           <button
             type="button"
             onClick={() => openBooksView()}
-            className="inline-flex items-center gap-2 sm:gap-2.5 min-h-[44px] text-slate-900 dark:text-slate-50 font-bold text-base tracking-tight whitespace-nowrap shrink-0 rounded-md cursor-pointer"
+            className="inline-flex items-center gap-2 sm:gap-2.5 min-h-[44px] min-w-0 text-slate-900 dark:text-slate-50 font-bold text-[15px] sm:text-base tracking-tight rounded-lg cursor-pointer"
           >
-            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#1E3A5F] dark:bg-sky-400 text-white dark:text-slate-950">
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#1E3A5F] dark:bg-sky-400 text-white dark:text-slate-950">
               <BookMarked className="h-4 w-4" aria-hidden="true" />
             </span>
-            <span>Study Material</span>
+            <span className="truncate">Study Material</span>
           </button>
 
-          <nav aria-label="Primary navigation" className="flex items-center gap-2 sm:gap-7">
-            <button
-              type="button"
-              onClick={() => openBooksView('books')}
-              aria-current={view === 'books' ? 'page' : undefined}
-              className={`inline-flex items-center min-h-[44px] px-2 text-sm sm:text-base transition-colors whitespace-nowrap shrink-0 rounded-md cursor-pointer ${
-                view === 'books'
-                  ? 'font-bold text-[#1E3A5F] dark:text-sky-300'
-                  : 'font-medium text-slate-700 hover:text-slate-950 dark:text-slate-200 dark:hover:text-white'
-              }`}
-            >
-              PDF Books
-            </button>
+          <nav aria-label="Primary navigation" className="flex items-center gap-2 sm:gap-4 shrink-0">
+            <div className="inline-flex items-center gap-1 p-1 rounded-xl bg-slate-100 dark:bg-[#111B2E] border border-slate-200/90 dark:border-slate-800">
+              <button
+                type="button"
+                onClick={() => openBooksView('books')}
+                aria-current={view === 'books' ? 'page' : undefined}
+                className={`inline-flex items-center justify-center min-h-[36px] sm:min-h-[38px] px-2.5 sm:px-3.5 rounded-lg text-[13px] sm:text-sm font-semibold transition-colors whitespace-nowrap cursor-pointer ${
+                  view === 'books'
+                    ? 'bg-[#1E3A5F] text-white dark:bg-sky-400 dark:text-slate-950 shadow-xs'
+                    : 'text-slate-700 hover:text-slate-950 dark:text-slate-200 dark:hover:text-white'
+                }`}
+              >
+                PDF Books
+              </button>
 
-            <button
-              type="button"
-              onClick={openMockHub}
-              aria-current={isMockView ? 'page' : undefined}
-              className={`inline-flex items-center gap-1.5 min-h-[44px] px-2.5 sm:px-3 rounded-lg text-sm sm:text-base transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                isMockView
-                  ? 'bg-[#1E3A5F] text-white dark:bg-sky-400 dark:text-slate-950 font-bold'
-                  : 'font-semibold text-[#1E3A5F] dark:text-sky-300 hover:bg-slate-100 dark:hover:bg-slate-800'
-              }`}
-            >
-              <ClipboardCheck className="h-4 w-4 shrink-0" aria-hidden="true" />
-              <span>Mock Test</span>
-            </button>
+              <button
+                type="button"
+                onClick={openMockHub}
+                aria-current={isMockView ? 'page' : undefined}
+                className={`inline-flex items-center justify-center gap-1.5 min-h-[36px] sm:min-h-[38px] px-2.5 sm:px-3.5 rounded-lg text-[13px] sm:text-sm font-semibold transition-colors whitespace-nowrap cursor-pointer ${
+                  isMockView
+                    ? 'bg-[#1E3A5F] text-white dark:bg-sky-400 dark:text-slate-950 shadow-xs'
+                    : 'text-slate-700 hover:text-slate-950 dark:text-slate-200 dark:hover:text-white'
+                }`}
+              >
+                <ClipboardCheck className="hidden min-[400px]:inline h-4 w-4 shrink-0" aria-hidden="true" />
+                <span>Mock Test</span>
+              </button>
+            </div>
 
             <button
               type="button"
               onClick={() => openBooksView('guide')}
-              className="hidden sm:inline-flex items-center min-h-[44px] px-1.5 text-base font-medium text-slate-700 hover:text-slate-950 dark:text-slate-200 dark:hover:text-white transition-colors whitespace-nowrap shrink-0 rounded-md cursor-pointer"
+              className="hidden md:inline-flex items-center min-h-[44px] px-2 text-sm font-semibold text-slate-700 hover:text-slate-950 dark:text-slate-200 dark:hover:text-white transition-colors whitespace-nowrap rounded-lg cursor-pointer"
             >
               Save Guide
             </button>
@@ -390,7 +392,10 @@ export default function App() {
         </div>
       </header>
 
-      <main id="top" className="flex-1 pt-[calc(3.5rem+env(safe-area-inset-top))] sm:pt-16">
+      <main
+        id="top"
+        className="flex-1 pt-[calc(3.5rem+env(safe-area-inset-top))] sm:pt-[calc(4rem+env(safe-area-inset-top))]"
+      >
         {view === 'mock-hub' ? (
           <MockTestHub
             historyMap={mockHistoryMap}

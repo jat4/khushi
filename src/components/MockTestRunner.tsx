@@ -371,34 +371,34 @@ export function MockTestRunner({
   return (
     <div className="min-h-screen flex flex-col bg-[#F8FAFC] text-[#0F172A] dark:bg-[#0B1220] dark:text-slate-100">
       {/* Compact Sticky Exam Top Bar */}
-      <header className="fixed top-0 inset-x-0 z-30 pt-[env(safe-area-inset-top)] bg-white/95 dark:bg-[#0F172A]/95 backdrop-blur-sm border-b border-slate-200 dark:border-slate-800">
+      <header className="fixed-nav-surface fixed top-0 inset-x-0 z-40 w-full pt-[env(safe-area-inset-top)] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] bg-white/95 dark:bg-[#0F172A]/95 border-b border-slate-200/90 dark:border-slate-800 shadow-[0_1px_2px_rgba(15,23,42,0.05)] dark:shadow-[0_1px_2px_rgba(0,0,0,0.35)]">
         <div className="max-w-6xl mx-auto px-3 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-2 sm:gap-4">
           <div className="flex items-center gap-2 min-w-0">
             <button
               type="button"
               onClick={() => setShowExitModal(true)}
-              className="inline-flex items-center justify-center h-11 w-11 sm:w-auto sm:px-3 gap-1.5 rounded-lg border border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800 text-sm font-semibold cursor-pointer shrink-0"
+              className="inline-flex items-center justify-center h-10 w-10 sm:h-11 sm:w-auto sm:px-3 gap-1.5 rounded-lg border border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800 text-sm font-semibold cursor-pointer shrink-0"
               aria-label="Pause and exit mock test"
             >
               <ArrowLeft className="h-4 w-4" aria-hidden="true" />
               <span className="hidden sm:inline">Exit</span>
             </button>
             <div className="min-w-0">
-              <div className="text-sm sm:text-base font-bold text-slate-900 dark:text-slate-50 truncate">
+              <div className="text-sm sm:text-base font-bold text-slate-900 dark:text-slate-50 truncate leading-tight">
                 {test.title}
               </div>
-              <div className="text-xs font-mono text-slate-700 dark:text-slate-300 tabular-nums">
+              <div className="text-[11px] sm:text-xs font-mono text-slate-700 dark:text-slate-300 tabular-nums truncate">
                 Q {currentIndex + 1}/{questions.length} · {answeredCount} Done
               </div>
             </div>
           </div>
 
-          <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+          <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
             {/* Live 2-Hour Countdown Timer (color paired with icon + explicit text label) */}
             <div
               role="timer"
               aria-live={isCriticalTime ? 'polite' : 'off'}
-              className={`inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg border font-mono text-sm sm:text-base font-bold tabular-nums ${
+              className={`inline-flex items-center gap-1 sm:gap-1.5 px-2 sm:px-3 h-10 sm:h-11 rounded-lg border font-mono text-xs sm:text-sm font-bold tabular-nums ${
                 isCriticalTime
                   ? 'bg-red-50 border-red-300 text-red-900 dark:bg-red-950/70 dark:border-red-700 dark:text-red-200'
                   : isWarningTime
@@ -407,20 +407,20 @@ export function MockTestRunner({
               }`}
             >
               {isCriticalTime || isWarningTime ? (
-                <AlertTriangle className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <AlertTriangle className="h-3.5 w-3.5 sm:h-4 sm:w-4 shrink-0" aria-hidden="true" />
               ) : (
-                <Clock className="h-4 w-4 shrink-0 text-[#1E3A5F] dark:text-sky-300" aria-hidden="true" />
+                <Clock className="h-3.5 w-3.5 sm:h-4 sm:w-4 shrink-0 text-[#1E3A5F] dark:text-sky-300" aria-hidden="true" />
               )}
               <span>{formatDurationClock(remainingSeconds)}</span>
-              {isCriticalTime && <span className="hidden sm:inline text-xs font-sans">Low Time</span>}
+              {isCriticalTime && <span className="hidden md:inline text-xs font-sans">Low Time</span>}
             </div>
 
             <button
               type="button"
               onClick={() => setShowSubmitModal(true)}
-              className="inline-flex items-center justify-center gap-1.5 min-h-[42px] px-3 sm:px-4 rounded-lg bg-[#1E3A5F] hover:bg-[#162C49] dark:bg-sky-400 dark:hover:bg-sky-300 text-white dark:text-slate-950 text-sm font-semibold transition-colors cursor-pointer"
+              className="inline-flex items-center justify-center gap-1.5 h-10 sm:h-11 px-3 sm:px-4 rounded-lg bg-[#1E3A5F] hover:bg-[#162C49] dark:bg-sky-400 dark:hover:bg-sky-300 text-white dark:text-slate-950 text-xs sm:text-sm font-semibold transition-colors cursor-pointer"
             >
-              <Send className="h-4 w-4" aria-hidden="true" />
+              <Send className="hidden min-[380px]:inline h-4 w-4 shrink-0" aria-hidden="true" />
               <span>Submit</span>
             </button>
           </div>
@@ -443,7 +443,7 @@ export function MockTestRunner({
       </header>
 
       {/* Exam Workspace */}
-      <main className="flex-1 pt-[calc(4rem+env(safe-area-inset-top))] sm:pt-20 pb-[calc(5.5rem+env(safe-area-inset-bottom))] lg:pb-10">
+      <main className="flex-1 pt-[calc(3.75rem+env(safe-area-inset-top))] sm:pt-[calc(4.25rem+env(safe-area-inset-top))] pb-[calc(5.5rem+env(safe-area-inset-bottom))] lg:pb-10">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 py-4 sm:py-6 flex flex-col lg:flex-row items-start gap-6">
           {/* Question Area */}
           <div className="w-full lg:flex-1 min-w-0">

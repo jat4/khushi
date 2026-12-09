@@ -9,12 +9,19 @@
 @layer base {
   html {
     scroll-behavior: smooth;
+    scroll-padding-top: calc(4rem + env(safe-area-inset-top));
     font-family: var(--font-sans);
     color-scheme: light dark;
     background-color: #f8fafc;
     color: #0f172a;
     -webkit-text-size-adjust: 100%;
     text-size-adjust: 100%;
+  }
+
+  @media (min-width: 640px) {
+    html {
+      scroll-padding-top: calc(4.5rem + env(safe-area-inset-top));
+    }
   }
 
   @media (prefers-color-scheme: dark) {
@@ -72,4 +79,14 @@
 
 .text-balance {
   text-wrap: balance;
+}
+
+@layer components {
+  /* Hardware-accelerated backdrop blur & compositing for zero-jitter fixed top bar on mobile */
+  .fixed-nav-surface {
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+    transform: translateZ(0);
+    will-change: transform;
+  }
 }

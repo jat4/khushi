@@ -42,6 +42,7 @@ function loadSavedBookIds(): string[] {
 
 export default function App() {
   const [searchQuery, setSearchQuery] = useState('');
+  const [selectedBookId, setSelectedBookId] = useState<string>('all');
   const [previewBook, setPreviewBook] = useState<StudyBook | null>(null);
   const [downloadingIds, setDownloadingIds] = useState<string[]>([]);
   const [statusNotice, setStatusNotice] = useState<{
@@ -116,11 +117,23 @@ export default function App() {
     setPreviewBook(null);
   }, []);
 
+  const handleSearchChange = useCallback((value: string) => {
+    setSearchQuery(value);
+    if (value.trim().length > 0) {
+      setSelectedBookId('all');
+    }
+  }, []);
+
   const filteredBooks = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    if (!q) return STUDY_BOOKS;
+    const baseList =
+      selectedBookId === 'all'
+        ? STUDY_BOOKS
+        : STUDY_BOOKS.filter((book) => book.id === selectedBookId);
 
-    return STUDY_BOOKS.filter((book) => {
+    if (!q) return baseList;
+
+    return baseList.filter((book) => {
       const searchableText = [
         book.volumeLabel,
         `book ${book.bookNumber}`,
@@ -143,7 +156,7 @@ export default function App() {
 
       return searchableText.includes(q);
     });
-  }, [searchQuery]);
+  }, [searchQuery, selectedBookId]);
 
   const trimmedQuery = searchQuery.trim();
 
@@ -157,12 +170,12 @@ export default function App() {
         Skip to PDF Books
       </a>
 
-      {/* Clean Fixed Single-Row Top Bar */}
-      <header className="fixed top-0 inset-x-0 z-30 bg-white/95 dark:bg-[#0F172A]/95 backdrop-blur-sm border-b border-slate-200 dark:border-slate-800">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+      {/* Clean Fixed Single-Row Top Bar with Mobile Safe-Area Support */}
+      <header className="fixed top-0 inset-x-0 z-30 pt-[env(safe-area-inset-top)] bg-white/95 dark:bg-[#0F172A]/95 backdrop-blur-sm border-b border-slate-200 dark:border-slate-800">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-3 sm:gap-4">
           <a
             href="#top"
-            className="inline-flex items-center gap-2.5 text-slate-900 dark:text-slate-50 font-bold text-base tracking-tight whitespace-nowrap shrink-0 rounded-md"
+            className="inline-flex items-center gap-2.5 min-h-[44px] text-slate-900 dark:text-slate-50 font-bold text-base tracking-tight whitespace-nowrap shrink-0 rounded-md"
           >
             <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#1E3A5F] dark:bg-sky-400 text-white dark:text-slate-950">
               <BookMarked className="h-4 w-4" aria-hidden="true" />
@@ -170,16 +183,16 @@ export default function App() {
             <span>Study Material</span>
           </a>
 
-          <nav aria-label="Primary navigation" className="flex items-center gap-5 sm:gap-7">
+          <nav aria-label="Primary navigation" className="flex items-center gap-3 sm:gap-7">
             <a
               href="#books"
-              className="text-base font-medium text-slate-700 hover:text-slate-950 dark:text-slate-200 dark:hover:text-white transition-colors whitespace-nowrap shrink-0 rounded-md px-1 py-1"
+              className="inline-flex items-center min-h-[44px] px-1.5 text-sm sm:text-base font-medium text-slate-700 hover:text-slate-950 dark:text-slate-200 dark:hover:text-white transition-colors whitespace-nowrap shrink-0 rounded-md"
             >
               PDF Books
             </a>
             <a
               href="#guide"
-              className="text-base font-medium text-slate-700 hover:text-slate-950 dark:text-slate-200 dark:hover:text-white transition-colors whitespace-nowrap shrink-0 rounded-md px-1 py-1"
+              className="inline-flex items-center min-h-[44px] px-1.5 text-sm sm:text-base font-medium text-slate-700 hover:text-slate-950 dark:text-slate-200 dark:hover:text-white transition-colors whitespace-nowrap shrink-0 rounded-md"
             >
               Save Guide
             </a>
@@ -187,54 +200,93 @@ export default function App() {
         </div>
       </header>
 
-      <main id="top" className="flex-1 pt-16">
+      <main id="top" className="flex-1 pt-[calc(3.5rem+env(safe-area-inset-top))] sm:pt-16">
         {/* Clean Editorial Hero */}
         <section className="bg-white dark:bg-[#0F172A] border-b border-slate-200 dark:border-slate-800">
-          <div className="max-w-6xl mx-auto px-4 sm:px-6 py-10 sm:py-14">
+          <div className="max-w-6xl mx-auto px-4 sm:px-6 py-7 sm:py-12">
             <div className="max-w-3xl">
-              <div className="font-mono text-base font-semibold tracking-[0.08em] uppercase text-[#1E3A5F] dark:text-sky-300">
+              <div className="font-mono text-base font-semibold tracking-[0.06em] sm:tracking-[0.08em] uppercase text-[#1E3A5F] dark:text-sky-300">
                 NCC (SD / SW) · Hindi Prashn-Uttar Archive
               </div>
 
-              <h1 className="mt-3 text-3xl sm:text-4xl lg:text-[42px] font-extrabold tracking-tight text-slate-900 dark:text-slate-50 leading-[1.15]">
+              <h1 className="mt-2.5 sm:mt-3 text-3xl sm:text-4xl lg:text-[42px] font-extrabold tracking-tight text-slate-900 dark:text-slate-50 leading-[1.15] text-balance">
                 Study Material
               </h1>
 
-              <p className="mt-4 text-base sm:text-lg text-slate-700 dark:text-slate-200 leading-relaxed">
+              <p className="mt-3 sm:mt-4 text-base sm:text-lg text-slate-700 dark:text-slate-200 leading-relaxed">
                 एनसीसी (एसडी/एसडब्ल्यू) की तीनों प्रश्न-उत्तर पुस्तकें (Book 2, Book 4 और Book 6)
                 यहाँ उपलब्ध हैं। नीचे से एक-एक करके हर PDF डाउनलोड करें या यहीं ऑनलाइन पढ़ें।
               </p>
 
-              {/* Quiet Unboxed Summary Metadata */}
-              <div className="mt-6 pt-5 border-t border-slate-100 dark:border-slate-800 space-y-2 text-sm text-slate-700 dark:text-slate-300">
-                <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
-                  <span className="font-mono text-slate-900 dark:text-slate-100 font-semibold tabular-nums">
-                    {STUDY_BOOKS.length} PDF Books
+              {/* Compact Mobile Metric Row + Desktop Unboxed Summary */}
+              <div className="mt-5 sm:mt-6 pt-4 sm:pt-5 border-t border-slate-100 dark:border-slate-800 space-y-2.5 text-sm text-slate-700 dark:text-slate-300">
+                <div className="grid grid-cols-3 gap-3 sm:flex sm:flex-wrap sm:items-center sm:gap-x-3 sm:gap-y-1.5">
+                  <div>
+                    <span className="block sm:inline font-mono text-base sm:text-sm font-bold text-[#1E3A5F] dark:text-sky-300 tabular-nums">
+                      {TOTAL_QUESTIONS.toLocaleString('en-US')}
+                    </span>
+                    <span className="block sm:hidden text-xs text-slate-700 dark:text-slate-300">
+                      Questions
+                    </span>
+                    <span className="hidden sm:inline font-mono text-sm text-[#1E3A5F] dark:text-sky-300 font-bold">
+                      {' '}
+                      Total Questions
+                    </span>
+                  </div>
+
+                  <span className="hidden sm:inline" aria-hidden="true">
+                    ·
                   </span>
-                  <span aria-hidden="true">·</span>
-                  <span className="font-mono text-[#1E3A5F] dark:text-sky-300 font-bold tabular-nums">
-                    {TOTAL_QUESTIONS.toLocaleString('en-US')} Total Questions
+
+                  <div>
+                    <div className="font-mono text-base sm:text-sm font-semibold text-slate-900 dark:text-slate-100 tabular-nums">
+                      {STUDY_BOOKS.length} Books
+                    </div>
+                    <div className="text-xs sm:hidden text-slate-700 dark:text-slate-300">
+                      {TOTAL_UNITS} Units · {TOTAL_CHAPTERS} Ch.
+                    </div>
+                  </div>
+
+                  <span className="hidden sm:inline" aria-hidden="true">
+                    ·
                   </span>
-                  <span aria-hidden="true">·</span>
-                  <span className="font-mono tabular-nums">
+
+                  <span className="hidden sm:inline font-mono tabular-nums">
                     {TOTAL_UNITS} Units ({TOTAL_CHAPTERS} Chapters)
                   </span>
-                  <span aria-hidden="true">·</span>
-                  <span className="font-mono tabular-nums">{TOTAL_PAGES} Pages</span>
-                  <span aria-hidden="true">·</span>
-                  <span className="font-mono tabular-nums">{TOTAL_SIZE_KB} KB</span>
+
+                  <span className="hidden sm:inline" aria-hidden="true">
+                    ·
+                  </span>
+
+                  <div>
+                    <div className="font-mono text-base sm:text-sm font-semibold sm:font-normal text-slate-900 dark:text-slate-100 sm:text-slate-700 sm:dark:text-slate-300 tabular-nums">
+                      {TOTAL_PAGES} Pages
+                    </div>
+                    <div className="text-xs sm:hidden font-mono text-slate-700 dark:text-slate-300 tabular-nums">
+                      {TOTAL_SIZE_KB} KB
+                    </div>
+                  </div>
+
+                  <span className="hidden sm:inline" aria-hidden="true">
+                    ·
+                  </span>
+
+                  <span className="hidden sm:inline font-mono tabular-nums">{TOTAL_SIZE_KB} KB</span>
                 </div>
 
                 <div className="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-xs sm:text-sm text-slate-700 dark:text-slate-300 tabular-nums">
                   <span>
-                    All 3 Books: {TOTAL_OBJECTIVE.toLocaleString('en-US')} Objective ·{' '}
+                    All 3 Books: {TOTAL_OBJECTIVE.toLocaleString('en-US')} Obj ·{' '}
                     {TOTAL_SHORT.toLocaleString('en-US')} Short ·{' '}
                     {TOTAL_LONG.toLocaleString('en-US')} Long
                   </span>
 
                   {downloadedIds.length > 0 && (
                     <>
-                      <span aria-hidden="true">·</span>
+                      <span className="hidden sm:inline" aria-hidden="true">
+                        ·
+                      </span>
                       <span className="inline-flex items-center gap-1.5 font-sans font-semibold text-emerald-800 dark:text-emerald-300">
                         <Check className="h-4 w-4" aria-hidden="true" />
                         {downloadedIds.length} of {STUDY_BOOKS.length} saved on this device
@@ -248,8 +300,8 @@ export default function App() {
         </section>
 
         {/* PDF Books Collection Section */}
-        <section id="books" className="scroll-mt-20 max-w-6xl mx-auto px-4 sm:px-6 py-10 sm:py-12">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-7">
+        <section id="books" className="scroll-mt-16 sm:scroll-mt-20 max-w-6xl mx-auto px-4 sm:px-6 py-7 sm:py-12">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-5 sm:mb-7">
             <div>
               <h2 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-slate-50 tracking-tight">
                 Available PDF Books
@@ -269,22 +321,24 @@ export default function App() {
               />
               <input
                 type="search"
+                enterKeyHint="search"
+                autoComplete="off"
                 value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
+                onChange={(e) => handleSearchChange(e.target.value)}
                 onKeyDown={(e) => {
                   if (e.key === 'Escape' && searchQuery) {
-                    setSearchQuery('');
+                    handleSearchChange('');
                   }
                 }}
                 placeholder="Search chapter or book (Map, Cyber…)"
                 aria-label="Search chapters or books"
-                className="w-full min-h-[44px] pl-10 pr-9 py-2 rounded-lg bg-white dark:bg-[#111B2E] border border-slate-300 dark:border-slate-700 text-base text-slate-900 dark:text-slate-100 placeholder:text-slate-600 dark:placeholder:text-slate-400 focus:border-[#1E3A5F] dark:focus:border-sky-300 transition-colors [&::-webkit-search-cancel-button]:hidden"
+                className="w-full min-h-[46px] pl-10 pr-11 py-2 rounded-lg bg-white dark:bg-[#111B2E] border border-slate-300 dark:border-slate-700 text-base text-slate-900 dark:text-slate-100 placeholder:text-slate-600 dark:placeholder:text-slate-400 focus:border-[#1E3A5F] dark:focus:border-sky-300 transition-colors [&::-webkit-search-cancel-button]:hidden"
               />
               {searchQuery && (
                 <button
                   type="button"
-                  onClick={() => setSearchQuery('')}
-                  className="absolute right-2 top-1/2 -translate-y-1/2 p-1.5 text-slate-700 hover:text-slate-950 dark:text-slate-300 dark:hover:text-white cursor-pointer rounded-md"
+                  onClick={() => handleSearchChange('')}
+                  className="absolute right-0.5 top-1/2 -translate-y-1/2 inline-flex items-center justify-center h-11 w-11 text-slate-700 hover:text-slate-950 dark:text-slate-300 dark:hover:text-white cursor-pointer rounded-md"
                   aria-label="Clear search"
                 >
                   <X className="h-4 w-4" aria-hidden="true" />
@@ -293,17 +347,61 @@ export default function App() {
             </div>
           </div>
 
+          {/* Mobile-Friendly Quick Book Filter Tabs */}
+          <div
+            role="group"
+            aria-label="Filter by book"
+            className="mb-5 sm:mb-6 grid grid-cols-4 sm:inline-flex items-center gap-1 p-1 rounded-xl bg-slate-200/75 dark:bg-[#111B2E] border border-slate-200 dark:border-slate-800"
+          >
+            <button
+              type="button"
+              onClick={() => {
+                setSelectedBookId('all');
+                if (searchQuery) setSearchQuery('');
+              }}
+              aria-pressed={selectedBookId === 'all'}
+              className={`min-h-[44px] sm:min-h-[40px] px-2 sm:px-4 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap transition-colors cursor-pointer ${
+                selectedBookId === 'all'
+                  ? 'bg-white dark:bg-sky-400 text-slate-900 dark:text-slate-950 shadow-xs'
+                  : 'text-slate-700 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white'
+              }`}
+            >
+              All ({STUDY_BOOKS.length})
+            </button>
+            {STUDY_BOOKS.map((book) => {
+              const isSelected = selectedBookId === book.id;
+              return (
+                <button
+                  key={book.id}
+                  type="button"
+                  onClick={() => {
+                    setSelectedBookId(book.id);
+                    if (searchQuery) setSearchQuery('');
+                  }}
+                  aria-pressed={isSelected}
+                  className={`min-h-[44px] sm:min-h-[40px] px-2 sm:px-4 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap transition-colors cursor-pointer ${
+                    isSelected
+                      ? 'bg-white dark:bg-sky-400 text-slate-900 dark:text-slate-950 shadow-xs'
+                      : 'text-slate-700 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white'
+                  }`}
+                >
+                  Book {book.bookNumber}
+                </button>
+              );
+            })}
+          </div>
+
           {/* Live Download Feedback Banner */}
           <div aria-live="polite" className="min-h-0">
             {statusNotice && (
               <div
-                className={`mb-6 flex items-center justify-between gap-3 rounded-lg border px-4 py-3 text-base font-medium ${
+                className={`mb-5 sm:mb-6 flex items-center justify-between gap-2 rounded-lg border pl-4 pr-1.5 py-1.5 text-sm sm:text-base font-medium ${
                   statusNotice.type === 'success'
                     ? 'bg-emerald-50 border-emerald-200 text-emerald-950 dark:bg-emerald-950/60 dark:border-emerald-800/80 dark:text-emerald-100'
                     : 'bg-red-50 border-red-200 text-red-950 dark:bg-red-950/60 dark:border-red-800/80 dark:text-red-100'
                 }`}
               >
-                <div className="flex items-center gap-2.5 min-w-0">
+                <div className="flex items-center gap-2.5 min-w-0 py-1.5">
                   {statusNotice.type === 'success' ? (
                     <Check
                       className="h-4 w-4 text-emerald-800 dark:text-emerald-300 shrink-0"
@@ -320,7 +418,7 @@ export default function App() {
                 <button
                   type="button"
                   onClick={() => setStatusNotice(null)}
-                  className="p-1 cursor-pointer shrink-0 rounded-md"
+                  className="inline-flex items-center justify-center h-11 w-11 cursor-pointer shrink-0 rounded-md"
                   aria-label="Dismiss notification"
                 >
                   <X className="h-4 w-4" aria-hidden="true" />
@@ -330,7 +428,7 @@ export default function App() {
           </div>
 
           {filteredBooks.length === 0 ? (
-            <div className="bg-white dark:bg-[#111B2E] border border-slate-200 dark:border-slate-800 rounded-xl p-10 text-center">
+            <div className="bg-white dark:bg-[#111B2E] border border-slate-200 dark:border-slate-800 rounded-xl p-8 sm:p-10 text-center">
               <p className="text-base font-semibold text-slate-900 dark:text-slate-100">
                 No matching chapter found for “{trimmedQuery}”
               </p>
@@ -339,14 +437,21 @@ export default function App() {
               </p>
               <button
                 type="button"
-                onClick={() => setSearchQuery('')}
+                onClick={() => {
+                  setSearchQuery('');
+                  setSelectedBookId('all');
+                }}
                 className="mt-4 inline-flex items-center min-h-[44px] px-4 py-2 rounded-lg border border-slate-300 dark:border-slate-700 text-sm font-semibold text-slate-800 dark:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
               >
                 Show all 3 PDFs
               </button>
             </div>
           ) : (
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <div
+              className={`grid grid-cols-1 gap-5 sm:gap-6 ${
+                filteredBooks.length === 1 ? 'max-w-xl' : 'lg:grid-cols-3'
+              }`}
+            >
               {filteredBooks.map((book) => (
                 <BookCard
                   key={book.id}
@@ -365,15 +470,15 @@ export default function App() {
         {/* Quick Save Guide */}
         <section
           id="guide"
-          className="scroll-mt-20 border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0F172A]"
+          className="scroll-mt-16 sm:scroll-mt-20 border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0F172A]"
         >
-          <div className="max-w-6xl mx-auto px-4 sm:px-6 py-12">
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              <div className="bg-[#F8FAFC] dark:bg-[#111B2E] border border-slate-200/90 dark:border-slate-800 rounded-xl p-5">
+          <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-12">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6">
+              <div className="bg-[#F8FAFC] dark:bg-[#111B2E] border border-slate-200/90 dark:border-slate-800 rounded-xl p-4 sm:p-5">
                 <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#1E3A5F]/10 text-[#1E3A5F] dark:bg-sky-400/15 dark:text-sky-300">
                   <Download className="h-4 w-4" aria-hidden="true" />
                 </div>
-                <h3 className="mt-3.5 text-base font-bold text-slate-900 dark:text-slate-100">
+                <h3 className="mt-3 text-base font-bold text-slate-900 dark:text-slate-100">
                   1. Download One by One
                 </h3>
                 <p className="mt-1.5 text-base text-slate-700 dark:text-slate-300 leading-relaxed">
@@ -382,27 +487,27 @@ export default function App() {
                 </p>
               </div>
 
-              <div className="bg-[#F8FAFC] dark:bg-[#111B2E] border border-slate-200/90 dark:border-slate-800 rounded-xl p-5">
+              <div className="bg-[#F8FAFC] dark:bg-[#111B2E] border border-slate-200/90 dark:border-slate-800 rounded-xl p-4 sm:p-5">
                 <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#1E3A5F]/10 text-[#1E3A5F] dark:bg-sky-400/15 dark:text-sky-300">
                   <Smartphone className="h-4 w-4" aria-hidden="true" />
                 </div>
-                <h3 className="mt-3.5 text-base font-bold text-slate-900 dark:text-slate-100">
+                <h3 className="mt-3 text-base font-bold text-slate-900 dark:text-slate-100">
                   2. Open from Downloads
                 </h3>
                 <p className="mt-1.5 text-base text-slate-700 dark:text-slate-300 leading-relaxed">
                   Files save cleanly as{' '}
-                  <span className="font-mono text-sm text-slate-900 dark:text-slate-100">
+                  <span className="font-mono text-sm text-slate-900 dark:text-slate-100 break-all">
                     NCC_Book2_Prashn_Uttar.pdf
                   </span>{' '}
                   (and Book 4, Book 6) inside your phone’s Downloads or Files app.
                 </p>
               </div>
 
-              <div className="bg-[#F8FAFC] dark:bg-[#111B2E] border border-slate-200/90 dark:border-slate-800 rounded-xl p-5">
+              <div className="bg-[#F8FAFC] dark:bg-[#111B2E] border border-slate-200/90 dark:border-slate-800 rounded-xl p-4 sm:p-5">
                 <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#1E3A5F]/10 text-[#1E3A5F] dark:bg-sky-400/15 dark:text-sky-300">
                   <WifiOff className="h-4 w-4" aria-hidden="true" />
                 </div>
-                <h3 className="mt-3.5 text-base font-bold text-slate-900 dark:text-slate-100">
+                <h3 className="mt-3 text-base font-bold text-slate-900 dark:text-slate-100">
                   3. Read Offline Anytime
                 </h3>
                 <p className="mt-1.5 text-base text-slate-700 dark:text-slate-300 leading-relaxed">
@@ -415,9 +520,9 @@ export default function App() {
         </section>
       </main>
 
-      {/* Quiet Editorial Footer */}
-      <footer className="bg-[#F8FAFC] dark:bg-[#0B1220] border-t border-slate-200 dark:border-slate-800">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-sm text-slate-700 dark:text-slate-300">
+      {/* Quiet Editorial Footer with Safe-Area Bottom Padding */}
+      <footer className="bg-[#F8FAFC] dark:bg-[#0B1220] border-t border-slate-200 dark:border-slate-800 pb-[env(safe-area-inset-bottom)]">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-center sm:text-left text-sm text-slate-700 dark:text-slate-300">
           <div className="font-medium text-slate-900 dark:text-slate-100">
             Study Material · NCC (SD/SW) Prashn-Uttar PDFs
           </div>

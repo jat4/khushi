@@ -13,6 +13,8 @@
     color-scheme: light dark;
     background-color: #f8fafc;
     color: #0f172a;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
   }
 
   @media (prefers-color-scheme: dark) {
@@ -24,6 +26,13 @@
 
   body {
     overflow-x: clip;
+  }
+
+  /* Instant mobile tap response without 300ms double-tap zoom delay */
+  a,
+  button,
+  input {
+    touch-action: manipulation;
   }
 
   /* Native visible focus outlines for WCAG AA F78 & High Contrast Mode compliance */
@@ -59,4 +68,8 @@
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
+}
+
+.text-balance {
+  text-wrap: balance;
 }

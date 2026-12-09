@@ -163,6 +163,29 @@ export default function App() {
     };
   }, []);
 
+  // Keep page title and canonical/og:url metadata synced across views and custom domains
+  useEffect(() => {
+    if (view === 'mock-running' && activeMockTest) {
+      document.title = `${activeMockTest.title} — Study Material`;
+    } else if (view === 'mock-result' && activeMockTest && activeMockResult) {
+      document.title = `${activeMockTest.title} Result (${activeMockResult.correct}/${activeMockResult.total}) — Study Material`;
+    } else if (view === 'mock-hub') {
+      document.title = `Mock Tests (${TOTAL_MOCK_TESTS} Sets · ${QUESTIONS_PER_MOCK} MCQs) — Study Material`;
+    } else {
+      document.title = 'Study Material — NCC Hindi PDF Books & Mock Tests';
+    }
+
+    const currentCanonical = `${window.location.origin}${window.location.pathname}`;
+    const canonicalEl = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
+    if (canonicalEl && currentCanonical.startsWith('http')) {
+      canonicalEl.href = currentCanonical;
+    }
+    const ogUrlEl = document.querySelector<HTMLMetaElement>('meta[property="og:url"]');
+    if (ogUrlEl && currentCanonical.startsWith('http')) {
+      ogUrlEl.content = currentCanonical;
+    }
+  }, [view, activeMockTest, activeMockResult]);
+
   useEffect(() => {
     return () => {
       if (noticeTimerRef.current !== null) {

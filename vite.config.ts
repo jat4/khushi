@@ -5,7 +5,11 @@ import path from 'path';
 import {defineConfig} from 'vite';
 
 export default defineConfig(() => {
+  const defaultOrigin =
+    'https://ais-pre-us56agetzxjysl56mwtrla-266250382238.asia-southeast1.run.app';
   const rawSiteUrl = (process.env.SITE_URL || process.env.APP_URL || '').trim().replace(/\/+$/, '');
+  const resolvedSiteUrl = rawSiteUrl || defaultOrigin;
+  const buildDate = new Date().toISOString().slice(0, 10);
 
   return {
     base: './',
@@ -15,18 +19,20 @@ export default defineConfig(() => {
       {
         name: 'resolve-social-meta-urls',
         transformIndexHtml(html: string): string {
-          const ogImageUrl = rawSiteUrl ? `${rawSiteUrl}/og-preview.jpg?v=3` : './og-preview.jpg?v=3';
-          const socialTags: string[] = [];
-          if (rawSiteUrl) {
-            socialTags.push(`<link rel="canonical" href="${rawSiteUrl}/" />`);
-            socialTags.push(`<meta property="og:url" content="${rawSiteUrl}/" />`);
-            if (rawSiteUrl.startsWith('https://')) {
-              socialTags.push(`<meta property="og:image:secure_url" content="${ogImageUrl}" />`);
-            }
+          const ogImageUrl = `${resolvedSiteUrl}/og-preview.jpg?v=3`;
+          const socialTags: string[] = [
+            `<link rel="canonical" href="${resolvedSiteUrl}/" />`,
+            `<link rel="alternate" hreflang="hi-IN" href="${resolvedSiteUrl}/" />`,
+            `<link rel="alternate" hreflang="x-default" href="${resolvedSiteUrl}/" />`,
+            `<meta property="og:url" content="${resolvedSiteUrl}/" />`,
+          ];
+          if (resolvedSiteUrl.startsWith('https://')) {
+            socialTags.push(`<meta property="og:image:secure_url" content="${ogImageUrl}" />`);
           }
           const socialUrlTags = socialTags.join('\n    ');
 
           return html
+            .replaceAll('__SITE_URL__', resolvedSiteUrl)
             .replaceAll('__OG_IMAGE_URL__', ogImageUrl)
             .replace('<!-- __SOCIAL_URL_TAGS__ -->', socialUrlTags);
         },
@@ -61,20 +67,18 @@ export default defineConfig(() => {
             }
           }
 
-          // Sync sitemap.xml and robots.txt with the active deploy URL (GitHub Pages SITE_URL or APP_URL)
-          if (rawSiteUrl) {
-            const defaultOrigin =
-              'https://ais-pre-us56agetzxjysl56mwtrla-266250382238.asia-southeast1.run.app';
-            for (const seoFile of ['sitemap.xml', 'robots.txt']) {
-              const targetPath = path.resolve(distDir, seoFile);
-              if (fs.existsSync(targetPath)) {
-                const content = fs.readFileSync(targetPath, 'utf8');
-                fs.writeFileSync(
-                  targetPath,
-                  content.replaceAll(defaultOrigin, rawSiteUrl),
-                  'utf8'
-                );
+          // Sync sitemap.xml and robots.txt with the active deploy URL and build date
+          for (const seoFile of ['sitemap.xml', 'robots.txt']) {
+            const targetPath = path.resolve(distDir, seoFile);
+            if (fs.existsSync(targetPath)) {
+              let content = fs.readFileSync(targetPath, 'utf8');
+              if (resolvedSiteUrl !== defaultOrigin) {
+                content = content.replaceAll(defaultOrigin, resolvedSiteUrl);
               }
+              if (seoFile === 'sitemap.xml') {
+                content = content.replace(/<lastmod>[^<]+<\/lastmod>/g, `<lastmod>${buildDate}</lastmod>`);
+              }
+              fs.writeFileSync(targetPath, content, 'utf8');
             }
           }
         },

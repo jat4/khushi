@@ -51,7 +51,7 @@ export function PdfPreviewModal({
       window.clearTimeout(fallbackLoadTimer);
       document.body.style.overflow = previousOverflow;
       window.removeEventListener('keydown', handleKeyDown);
-      previouslyFocused?.focus();
+      previouslyFocused?.focus({ preventScroll: true });
     };
   }, [book, onClose]);
 
@@ -70,7 +70,7 @@ export function PdfPreviewModal({
         onClick={(e) => e.stopPropagation()}
       >
         {/* Modal Header with Safe-Area Support */}
-        <div className="px-3.5 sm:px-6 pt-[max(0.75rem,env(safe-area-inset-top))] pb-3 sm:py-3.5 border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111B2E] flex items-center justify-between gap-2.5 sm:gap-4 shrink-0">
+        <div className="pl-[max(0.875rem,env(safe-area-inset-left))] pr-[max(0.875rem,env(safe-area-inset-right))] sm:px-6 pt-[max(0.75rem,env(safe-area-inset-top))] pb-3 sm:py-3.5 border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111B2E] flex items-center justify-between gap-2.5 sm:gap-4 shrink-0">
           <div className="flex items-center gap-3 min-w-0">
             <span className="hidden sm:flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#1E3A5F]/10 text-[#1E3A5F] dark:bg-sky-400/15 dark:text-sky-300">
               <FileText className="h-4 w-4" aria-hidden="true" />
@@ -82,7 +82,7 @@ export function PdfPreviewModal({
               >
                 {book.hindiTitle}
               </h2>
-              <div className="font-mono text-xs sm:text-sm text-slate-700 dark:text-slate-300 tabular-nums truncate">
+              <div className="text-xs sm:text-sm font-medium text-slate-600 dark:text-slate-300 tabular-nums truncate">
                 {book.volumeLabel} · {book.totalQuestions.toLocaleString('en-US')} Qs · {book.pages}{' '}
                 Pages · {book.sizeLabel}
                 {isDownloaded ? ' · Saved' : ''}
@@ -130,7 +130,7 @@ export function PdfPreviewModal({
         </div>
 
         {/* Embedded PDF Viewer with Loading State */}
-        <div className="relative flex-1 bg-slate-100 dark:bg-slate-950">
+        <div className="relative flex-1 min-h-0 bg-slate-100 dark:bg-slate-950">
           {!iframeLoaded && (
             <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-2.5 bg-slate-50 dark:bg-[#0B1220] text-slate-700 dark:text-slate-200 pointer-events-none">
               <Loader2
@@ -150,17 +150,17 @@ export function PdfPreviewModal({
         </div>
 
         {/* Mobile-Friendly Safe-Area Footer Note */}
-        <div className="px-4 sm:px-6 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] border-t border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#0D1627] flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-sm text-slate-700 dark:text-slate-300 shrink-0">
-          <span className="leading-snug">
+        <div className="pl-[max(0.875rem,env(safe-area-inset-left))] pr-[max(0.875rem,env(safe-area-inset-right))] sm:px-6 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] border-t border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#0D1627] flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-sm text-slate-700 dark:text-slate-300 shrink-0 min-w-0">
+          <span className="leading-snug min-w-0">
             मोबाइल पर प्रीव्यू न दिखे तो सीधे डाउनलोड करके अपने PDF रीडर में खोलें।
           </span>
           <a
             href={book.url}
             download={book.downloadFilename}
             onClick={() => onMarkDownloaded(book.id)}
-            className="inline-flex items-center justify-center sm:justify-start min-h-[44px] sm:min-h-0 px-3 sm:px-0 rounded-lg sm:rounded-xs border border-slate-300 dark:border-slate-700 sm:border-0 bg-white dark:bg-[#162238] sm:bg-transparent sm:dark:bg-transparent font-semibold text-[#1E3A5F] dark:text-sky-300 hover:underline whitespace-nowrap shrink-0"
+            className="inline-flex items-center justify-center sm:justify-start max-w-full min-w-0 min-h-[44px] sm:min-h-0 px-3 sm:px-0 rounded-lg sm:rounded-xs border border-slate-300 dark:border-slate-700 sm:border-0 bg-white dark:bg-[#162238] sm:bg-transparent sm:dark:bg-transparent font-semibold text-[#1E3A5F] dark:text-sky-300 hover:underline sm:shrink-0"
           >
-            Direct Save ({book.downloadFilename})
+            <span className="truncate">Direct Save ({book.downloadFilename})</span>
           </a>
         </div>
       </div>

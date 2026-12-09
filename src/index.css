@@ -1,9 +1,10 @@
 @import "tailwindcss";
 
 @theme {
-  --font-sans: "Plus Jakarta Sans", "Noto Sans Devanagari", system-ui, -apple-system, sans-serif;
-  --font-hindi: "Noto Sans Devanagari", "Plus Jakarta Sans", sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  --font-sans: "DM Sans", "Noto Sans Devanagari", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  --font-display: "Plus Jakarta Sans", "Noto Sans Devanagari", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  --font-hindi: "Noto Sans Devanagari", "DM Sans", sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
 
 @layer base {
@@ -11,11 +12,22 @@
     scroll-behavior: smooth;
     scroll-padding-top: calc(4rem + env(safe-area-inset-top));
     font-family: var(--font-sans);
+    font-optical-sizing: auto;
+    font-kerning: normal;
     color-scheme: light dark;
     background-color: #f8fafc;
     color: #0f172a;
+    overflow-x: clip;
     -webkit-text-size-adjust: 100%;
     text-size-adjust: 100%;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
   }
 
   @media (min-width: 640px) {
@@ -33,6 +45,7 @@
 
   body {
     overflow-x: clip;
+    font-family: var(--font-sans);
   }
 
   /* Instant mobile tap response without 300ms double-tap zoom delay */
@@ -45,7 +58,8 @@
   /* Native visible focus outlines for WCAG AA F78 & High Contrast Mode compliance */
   a:focus-visible,
   button:focus-visible,
-  input:focus-visible {
+  input:focus-visible,
+  [tabindex]:focus-visible {
     outline: 2px solid #1e3a5f;
     outline-offset: 2px;
   }
@@ -53,7 +67,8 @@
   @media (prefers-color-scheme: dark) {
     a:focus-visible,
     button:focus-visible,
-    input:focus-visible {
+    input:focus-visible,
+    [tabindex]:focus-visible {
       outline: 2px solid #7dd3fc;
       outline-offset: 2px;
     }
@@ -73,19 +88,11 @@
   }
 }
 
-.tabular-nums {
-  font-variant-numeric: tabular-nums;
-}
-
-.text-balance {
-  text-wrap: balance;
-}
-
 @layer components {
-  /* Hardware-accelerated backdrop blur & compositing for zero-jitter fixed top bar on mobile */
+  /* Hardware-accelerated frosted glass & compositing for zero-jitter fixed top bar */
   .fixed-nav-surface {
-    -webkit-backdrop-filter: blur(12px);
-    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(16px) saturate(180%);
+    backdrop-filter: blur(16px) saturate(180%);
     transform: translateZ(0);
     will-change: transform;
   }

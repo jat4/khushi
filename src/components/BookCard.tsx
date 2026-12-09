@@ -49,57 +49,64 @@ export const BookCard = memo(function BookCard({
   const hiddenCount = book.units.length - visibleUnits.length;
 
   return (
-    <article className="group flex flex-col bg-white dark:bg-[#111B2E] border border-slate-200 dark:border-slate-800 rounded-xl transition-all duration-200 hover:border-[#1E3A5F]/45 dark:hover:border-sky-400/40 hover:shadow-[0_6px_20px_rgba(15,23,42,0.06)] dark:hover:shadow-[0_8px_28px_rgba(0,0,0,0.35)] shadow-[0_1px_2px_rgba(15,23,42,0.04)] dark:shadow-none">
+    <article className="group w-full max-w-full min-w-0 overflow-hidden flex flex-col bg-white dark:bg-[#111B2E] border border-slate-200 dark:border-slate-800 rounded-xl transition-all duration-200 hover:border-[#1E3A5F]/45 dark:hover:border-sky-400/40 hover:shadow-[0_6px_20px_rgba(15,23,42,0.06)] dark:hover:shadow-[0_8px_28px_rgba(0,0,0,0.35)] shadow-[0_1px_2px_rgba(15,23,42,0.04)] dark:shadow-none">
       {/* Volume Header */}
-      <div className="px-4 sm:px-6 pt-4 sm:pt-5 pb-3.5 sm:pb-4 border-b border-slate-100 dark:border-slate-800/80 flex items-center justify-between gap-2.5">
+      <div className="px-4 sm:px-6 pt-4 sm:pt-5 pb-3.5 sm:pb-4 border-b border-slate-100 dark:border-slate-800/80 flex items-center justify-between gap-2.5 min-w-0">
         <div className="flex items-center gap-2.5 min-w-0">
           <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#1E3A5F]/10 text-[#1E3A5F] dark:bg-sky-400/15 dark:text-sky-300 transition-colors group-hover:bg-[#1E3A5F] group-hover:text-white dark:group-hover:bg-sky-400 dark:group-hover:text-slate-950">
             <FileText className="h-4 w-4" aria-hidden="true" />
           </span>
-          <span className="font-mono text-sm font-semibold tracking-wider text-[#1E3A5F] dark:text-sky-300 uppercase whitespace-nowrap">
-            {book.volumeLabel}
+          <span className="font-display text-sm font-bold tracking-tight text-[#1E3A5F] dark:text-sky-300 whitespace-nowrap">
+            Book {book.bookNumber}
           </span>
         </div>
 
-        <span className="font-mono text-xs sm:text-sm text-slate-700 dark:text-slate-300 tabular-nums whitespace-nowrap shrink-0">
-          {book.pages} Pages · {book.sizeLabel}
-        </span>
+        <div className="flex items-center gap-2.5 shrink-0">
+          {isDownloaded && (
+            <span className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-800 dark:text-emerald-300 whitespace-nowrap">
+              <Check className="h-3.5 w-3.5" aria-hidden="true" />
+              Saved
+            </span>
+          )}
+          <span className="text-xs sm:text-sm font-medium text-slate-600 dark:text-slate-300 tabular-nums whitespace-nowrap">
+            {book.pages} Pages
+          </span>
+        </div>
       </div>
 
       {/* Title & Units */}
-      <div className="p-4 sm:p-6 flex-1 flex flex-col">
-        <div className="text-xs font-semibold tracking-[0.08em] uppercase text-slate-700 dark:text-slate-300">
-          {book.categoryLabel}
-        </div>
-
-        <h3 className="mt-1.5 sm:mt-2 text-lg font-bold text-slate-900 dark:text-slate-50 leading-snug text-balance">
+      <div className="p-4 sm:p-6 flex-1 flex flex-col min-w-0">
+        <h3 className="text-lg font-bold text-slate-900 dark:text-slate-50 leading-snug tracking-tight text-balance [overflow-wrap:anywhere]">
           {highlightMatch(book.hindiTitle, searchQuery)}
         </h3>
 
-        <p className="mt-1.5 text-base text-slate-700 dark:text-slate-300 leading-relaxed">
+        <p className="mt-1 text-base text-slate-600 dark:text-slate-300 leading-relaxed [overflow-wrap:anywhere]">
           {highlightMatch(book.englishTitle, searchQuery)}
         </p>
 
-        {/* Book Question Count Summary */}
-        <div className="mt-4 pt-3.5 border-t border-slate-100 dark:border-slate-800/80 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-          <span className="font-mono text-sm font-bold text-[#1E3A5F] dark:text-sky-300 tabular-nums">
-            {book.totalQuestions.toLocaleString('en-US')} Total Questions
-          </span>
-          <span className="font-mono text-xs text-slate-700 dark:text-slate-300 tabular-nums">
-            {book.objectiveQuestions} Obj · {book.shortQuestions} Short · {book.longQuestions} Long
-          </span>
+        {/* Clean Book Stats & Breakdown */}
+        <div className="mt-4 pt-3.5 border-t border-slate-100 dark:border-slate-800/80 space-y-1 tabular-nums">
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs sm:text-sm text-slate-600 dark:text-slate-300">
+            <span className="font-display font-bold text-[#1E3A5F] dark:text-sky-300">
+              {book.totalQuestions.toLocaleString('en-US')} Questions
+            </span>
+            <span className="text-slate-400 dark:text-slate-600" aria-hidden="true">
+              ·
+            </span>
+            <span className="font-medium">{book.units.length} Units</span>
+            <span className="text-slate-400 dark:text-slate-600" aria-hidden="true">
+              ·
+            </span>
+            <span className="font-medium">{book.totalChapters} Chapters</span>
+          </div>
+          <div className="text-xs font-medium text-slate-600 dark:text-slate-400">
+            {book.objectiveQuestions} Objective · {book.shortQuestions} Short ·{' '}
+            {book.longQuestions} Long
+          </div>
         </div>
 
         {/* Unit List */}
-        <div className="mt-4 pt-4 border-t border-slate-100 dark:border-slate-800/80 flex-1">
-          <div className="flex items-center justify-between gap-2 text-sm text-slate-700 dark:text-slate-300 mb-2">
-            <span className="font-semibold text-slate-900 dark:text-slate-100">
-              Units ({book.units.length}) · {book.totalChapters} Chapters
-            </span>
-            <span className="font-mono text-xs text-slate-700 dark:text-slate-300 whitespace-nowrap">
-              Tap unit
-            </span>
-          </div>
+        <div className="mt-3 pt-2 border-t border-slate-100 dark:border-slate-800/80 flex-1">
 
           <ul className="divide-y divide-slate-100 dark:divide-slate-800/70">
             {visibleUnits.map((unit) => {
@@ -118,7 +125,7 @@ export const BookCard = memo(function BookCard({
                 <li
                   key={unit.code}
                   className={`py-1 transition-colors ${
-                    isUnitMatch ? 'bg-amber-50 dark:bg-amber-400/15 -mx-2 px-2 rounded-lg' : ''
+                    isUnitMatch ? 'bg-amber-50 dark:bg-amber-400/15 px-2 rounded-lg' : ''
                   }`}
                 >
                   <button
@@ -127,7 +134,7 @@ export const BookCard = memo(function BookCard({
                       setOpenUnitCode((prev) => (prev === unit.code ? null : unit.code))
                     }
                     aria-expanded={isUnitOpen}
-                    className="w-full min-h-[48px] text-left flex items-center justify-between gap-3 py-2 px-1.5 -mx-1.5 rounded-lg cursor-pointer group/unit active:bg-slate-100 dark:active:bg-slate-800/70 transition-colors"
+                    className="w-full min-h-[48px] text-left flex items-center justify-between gap-3 py-2 px-1.5 rounded-lg cursor-pointer group/unit hover:bg-slate-50 dark:hover:bg-slate-800/40 active:bg-slate-100 dark:active:bg-slate-800/70 transition-colors"
                   >
                     <div className="min-w-0">
                       <div className="text-sm font-medium text-slate-900 dark:text-slate-100 group-hover/unit:text-[#1E3A5F] dark:group-hover/unit:text-sky-300 transition-colors leading-snug">
@@ -142,7 +149,7 @@ export const BookCard = memo(function BookCard({
                     </div>
 
                     <div className="text-right shrink-0">
-                      <div className="inline-flex items-center gap-1 font-mono text-sm font-semibold text-slate-900 dark:text-slate-100 whitespace-nowrap tabular-nums">
+                      <div className="inline-flex items-center gap-1 text-sm font-semibold text-slate-900 dark:text-slate-100 whitespace-nowrap tabular-nums">
                         <span>{unit.questionCount} Qs</span>
                         {isUnitOpen ? (
                           <ChevronUp
@@ -156,7 +163,7 @@ export const BookCard = memo(function BookCard({
                           />
                         )}
                       </div>
-                      <div className="font-mono text-xs text-slate-700 dark:text-slate-300 whitespace-nowrap tabular-nums">
+                      <div className="text-xs font-medium text-slate-600 dark:text-slate-300 whitespace-nowrap tabular-nums">
                         {unit.range}
                       </div>
                     </div>
@@ -164,17 +171,17 @@ export const BookCard = memo(function BookCard({
 
                   {isUnitOpen && (
                     <div className="mt-1 mb-2 p-3 rounded-lg bg-slate-50 dark:bg-[#0D1627] border border-slate-200/80 dark:border-slate-800">
-                      <div className="font-mono text-xs text-slate-700 dark:text-slate-300 tabular-nums mb-2">
+                      <div className="text-xs font-medium text-slate-600 dark:text-slate-300 tabular-nums mb-2">
                         {unit.objectiveCount} Objective · {unit.shortCount} Short · {unit.longCount}{' '}
                         Long
                       </div>
-                      <div className="grid grid-cols-2 gap-x-4 gap-y-1.5">
+                      <div className="grid grid-cols-2 gap-x-3 sm:gap-x-4 gap-y-1.5">
                         {unit.chapters.map((chapter) => (
                           <div
                             key={chapter.code}
-                            className="flex items-center justify-between gap-2 font-mono text-xs text-slate-700 dark:text-slate-300 tabular-nums"
+                            className="min-w-0 flex items-center justify-between gap-1.5 text-xs text-slate-700 dark:text-slate-300 tabular-nums"
                           >
-                            <span className="truncate">
+                            <span className="min-w-0 truncate font-medium">
                               {highlightMatch(chapter.code, searchQuery)}
                             </span>
                             <span className="font-semibold text-slate-900 dark:text-slate-100 whitespace-nowrap shrink-0">
@@ -214,38 +221,24 @@ export const BookCard = memo(function BookCard({
       </div>
 
       {/* Action Footer */}
-      <div className="px-4 sm:px-6 pb-4 sm:pb-6 pt-3.5 sm:pt-4 border-t border-slate-100 dark:border-slate-800/80 bg-slate-50 dark:bg-[#0D1627] rounded-b-xl">
-        <div className="flex items-center justify-between mb-3 min-h-[22px]">
-          <span
-            className="font-mono text-xs text-slate-700 dark:text-slate-300 truncate pr-2"
-            title={book.downloadFilename}
-          >
-            {book.downloadFilename}
-          </span>
-          {isDownloaded && (
-            <span className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-800 dark:text-emerald-300 whitespace-nowrap shrink-0">
-              <Check className="h-3.5 w-3.5" aria-hidden="true" />
-              Saved
-            </span>
-          )}
-        </div>
-
-        <div className="flex items-center gap-2.5">
+      <div className="px-4 sm:px-6 py-4 border-t border-slate-100 dark:border-slate-800/80 bg-slate-50 dark:bg-[#0D1627] rounded-b-xl">
+        <div className="flex items-center gap-2 sm:gap-2.5 min-w-0">
           <button
             type="button"
             onClick={() => onDownload(book)}
             disabled={isDownloading}
-            className="flex-1 inline-flex items-center justify-center gap-2 min-h-[48px] px-3.5 sm:px-4 py-2.5 rounded-lg bg-[#1E3A5F] hover:bg-[#152B47] dark:bg-sky-400 dark:hover:bg-sky-300 text-white dark:text-slate-950 text-sm font-semibold active:scale-[0.98] disabled:opacity-75 disabled:cursor-wait transition-all cursor-pointer whitespace-nowrap"
+            className="flex-1 min-w-0 inline-flex items-center justify-center gap-1.5 sm:gap-2 min-h-[48px] px-3 sm:px-4 py-2.5 rounded-lg bg-[#1E3A5F] hover:bg-[#152B47] dark:bg-sky-400 dark:hover:bg-sky-300 text-white dark:text-slate-950 text-sm font-semibold active:scale-[0.98] disabled:opacity-75 disabled:cursor-wait transition-all cursor-pointer whitespace-nowrap"
           >
             {isDownloading ? (
               <>
-                <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-                Saving PDF…
+                <Loader2 className="h-4 w-4 shrink-0 animate-spin" aria-hidden="true" />
+                <span className="truncate">Saving PDF…</span>
               </>
             ) : (
               <>
-                <Download className="h-4 w-4" aria-hidden="true" />
-                Download PDF
+                <Download className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <span className="min-[360px]:hidden">Download</span>
+                <span className="hidden min-[360px]:inline">Download PDF</span>
               </>
             )}
           </button>
@@ -253,11 +246,11 @@ export const BookCard = memo(function BookCard({
           <button
             type="button"
             onClick={() => onPreview(book)}
-            className="inline-flex items-center justify-center gap-1.5 min-h-[48px] px-3.5 py-2.5 rounded-lg bg-white dark:bg-[#162238] border border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-100 text-sm font-semibold hover:bg-slate-100 dark:hover:bg-[#1E2E4A] hover:border-slate-400 dark:hover:border-slate-600 active:scale-[0.98] transition-all cursor-pointer whitespace-nowrap shrink-0"
+            className="inline-flex items-center justify-center gap-1.5 min-h-[48px] px-3 sm:px-3.5 py-2.5 rounded-lg bg-white dark:bg-[#162238] border border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-100 text-sm font-semibold hover:bg-slate-100 dark:hover:bg-[#1E2E4A] hover:border-slate-400 dark:hover:border-slate-600 active:scale-[0.98] transition-all cursor-pointer whitespace-nowrap shrink-0"
             aria-label={`Preview ${book.englishTitle}`}
           >
-            <Eye className="h-4 w-4" aria-hidden="true" />
-            Preview
+            <Eye className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <span>Preview</span>
           </button>
         </div>
       </div>

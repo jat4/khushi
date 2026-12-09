@@ -42,14 +42,17 @@ export function MockTestRunner({
   onComplete,
   onExit,
 }: MockTestRunnerProps) {
-  const [currentIndex, setCurrentIndex] = useState<number>(initialProgress?.currentIndex ?? 0);
+  const [currentIndex, setCurrentIndex] = useState<number>(() =>
+    Math.min(Math.max(0, initialProgress?.currentIndex ?? 0), Math.max(0, questions.length - 1))
+  );
   const [answers, setAnswers] = useState<Record<number, number>>(initialProgress?.answers ?? {});
   const [markedSet, setMarkedSet] = useState<Set<number>>(
     () => new Set(initialProgress?.markedForReview ?? [])
   );
-  const [remainingSeconds, setRemainingSeconds] = useState<number>(
-    initialProgress?.remainingSeconds ?? DURATION_SECONDS
-  );
+  const [remainingSeconds, setRemainingSeconds] = useState<number>(() => {
+    const saved = initialProgress?.remainingSeconds;
+    return typeof saved === 'number' && saved > 0 ? Math.min(saved, DURATION_SECONDS) : DURATION_SECONDS;
+  });
   const [paletteFilter, setPaletteFilter] = useState<PaletteFilter>('all');
   const [isMobilePaletteOpen, setIsMobilePaletteOpen] = useState(false);
   const [showSubmitModal, setShowSubmitModal] = useState(false);
@@ -137,12 +140,12 @@ export function MockTestRunner({
     };
   }, [persistCurrentProgress]);
 
-  // Scroll smoothly to top when switching questions on mobile
+  // Scroll to top when switching questions (standard cross-browser signature)
   useEffect(() => {
-    window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+    window.scrollTo(0, 0);
   }, [currentIndex]);
 
-  const currentQuestion = questions[currentIndex];
+  const currentQuestion = questions[currentIndex] ?? questions[0];
   const selectedOption = answers[currentIndex];
   const isMarked = markedSet.has(currentIndex);
   const answeredCount = Object.keys(answers).length;
@@ -205,6 +208,13 @@ export function MockTestRunner({
       }
       if (showSubmitModal || showExitModal || isMobilePaletteOpen) return;
       if (e.metaKey || e.ctrlKey || e.altKey) return;
+      if (
+        e.target instanceof HTMLInputElement ||
+        e.target instanceof HTMLTextAreaElement ||
+        e.target instanceof HTMLSelectElement
+      ) {
+        return;
+      }
 
       if (e.key === '1' || e.key === 'a' || e.key === 'A') {
         handleSelectOption(0);
@@ -331,7 +341,7 @@ export function MockTestRunner({
       </div>
 
       {/* Numbered Grid */}
-      <div className="mt-3 grid grid-cols-5 min-[380px]:grid-cols-6 lg:grid-cols-5 gap-1.5 overflow-y-auto overscroll-contain pr-1 pb-1 flex-1 max-h-[50dvh] lg:max-h-[calc(100vh-22rem)]">
+      <div className="mt-3 grid grid-cols-5 min-[380px]:grid-cols-6 lg:grid-cols-5 gap-1.5 overflow-y-auto overscroll-contain p-1 flex-1 max-h-[50dvh] lg:max-h-[calc(100vh-22rem)]">
         {filteredPaletteIndices.map((idx) => {
           const isCurrent = idx === currentIndex;
           const isAnswered = answers[idx] !== undefined;
@@ -359,7 +369,7 @@ export function MockTestRunner({
                 isFlagged ? ', marked for review' : ''
               }${isCurrent ? ', current' : ''}`}
               aria-current={isCurrent ? 'step' : undefined}
-              className={`relative h-10 rounded-lg text-xs font-mono tabular-nums transition-colors cursor-pointer flex items-center justify-center ${cellStyle} ${
+              className={`relative h-10 rounded-lg text-xs font-semibold tabular-nums transition-colors cursor-pointer flex items-center justify-center ${cellStyle} ${
                 isCurrent
                   ? 'ring-2 ring-offset-1 ring-slate-900 dark:ring-white dark:ring-offset-[#111B2E]'
                   : ''
@@ -381,6 +391,8 @@ export function MockTestRunner({
     </div>
   );
 
+  if (!currentQuestion) return null;
+
   return (
     <div className="min-h-[100dvh] w-full max-w-full overflow-x-clip flex flex-col bg-[#F8FAFC] text-[#0F172A] dark:bg-[#0B1220] dark:text-slate-100">
       {/* Compact Sticky Exam Top Bar */}
@@ -390,17 +402,17 @@ export function MockTestRunner({
             <button
               type="button"
               onClick={() => setShowExitModal(true)}
-              className="inline-flex items-center justify-center h-9 w-9 sm:h-11 sm:w-auto sm:px-3 gap-1.5 rounded-lg border border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800 text-sm font-semibold cursor-pointer shrink-0"
+              className="inline-flex items-center justify-center h-10 w-10 sm:h-11 sm:w-auto sm:px-3 gap-1.5 rounded-lg border border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800 text-sm font-semibold cursor-pointer shrink-0"
               aria-label="Pause and exit mock test"
             >
               <ArrowLeft className="h-4 w-4" aria-hidden="true" />
               <span className="hidden sm:inline">Exit</span>
             </button>
             <div className="min-w-0 flex-1">
-              <div className="text-[13px] sm:text-base font-bold text-slate-900 dark:text-slate-50 truncate leading-tight">
+              <div className="font-display text-[13px] sm:text-base font-bold text-slate-900 dark:text-slate-50 truncate leading-tight">
                 {test.title}
               </div>
-              <div className="text-[11px] sm:text-xs font-mono text-slate-700 dark:text-slate-300 tabular-nums truncate leading-tight mt-0.5">
+              <div className="text-[11px] sm:text-xs font-medium text-slate-600 dark:text-slate-300 tabular-nums truncate leading-tight mt-0.5">
                 Q {currentIndex + 1}/{questions.length}
                 <span className="hidden sm:inline"> · {answeredCount} Done</span>
               </div>
@@ -412,7 +424,7 @@ export function MockTestRunner({
             <div
               role="timer"
               aria-live={isCriticalTime ? 'polite' : 'off'}
-              className={`inline-flex items-center gap-1 sm:gap-1.5 px-2 sm:px-3 h-9 sm:h-11 rounded-lg border font-mono text-xs sm:text-sm font-bold tabular-nums shrink-0 ${
+              className={`inline-flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3 h-10 sm:h-11 rounded-lg border text-xs sm:text-sm font-bold tabular-nums shrink-0 ${
                 isCriticalTime
                   ? 'bg-red-50 border-red-300 text-red-900 dark:bg-red-950/70 dark:border-red-700 dark:text-red-200'
                   : isWarningTime
@@ -435,7 +447,7 @@ export function MockTestRunner({
             <button
               type="button"
               onClick={() => setShowSubmitModal(true)}
-              className="inline-flex items-center justify-center gap-1.5 h-9 sm:h-11 px-2.5 sm:px-4 rounded-lg bg-[#1E3A5F] hover:bg-[#162C49] dark:bg-sky-400 dark:hover:bg-sky-300 text-white dark:text-slate-950 text-xs sm:text-sm font-semibold transition-colors cursor-pointer shrink-0 whitespace-nowrap"
+              className="inline-flex items-center justify-center gap-1.5 h-10 sm:h-11 px-2.5 sm:px-4 rounded-lg bg-[#1E3A5F] hover:bg-[#162C49] dark:bg-sky-400 dark:hover:bg-sky-300 text-white dark:text-slate-950 text-xs sm:text-sm font-semibold transition-colors cursor-pointer shrink-0 whitespace-nowrap"
             >
               <Send className="hidden min-[420px]:inline h-4 w-4 shrink-0" aria-hidden="true" />
               <span>Submit</span>
@@ -467,8 +479,8 @@ export function MockTestRunner({
             <article className="w-full max-w-full overflow-hidden bg-white dark:bg-[#111B2E] border border-slate-200 dark:border-slate-800 rounded-xl sm:rounded-2xl shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
               {/* Mobile-First Structured Card Header Strip */}
               <div className="px-3.5 py-2.5 sm:px-6 sm:py-3.5 bg-slate-50/90 dark:bg-[#0D1628] border-b border-slate-200/80 dark:border-slate-800 flex items-center justify-between gap-2 min-w-0">
-                <div className="flex items-center gap-1.5 min-w-0 text-xs sm:text-sm font-mono font-semibold text-[#1E3A5F] dark:text-sky-300 tabular-nums">
-                  <span className="shrink-0">
+                <div className="flex items-center gap-1.5 min-w-0 text-xs sm:text-sm font-semibold text-[#1E3A5F] dark:text-sky-300 tabular-nums">
+                  <span className="shrink-0 font-bold">
                     Q {currentIndex + 1}/{questions.length}
                   </span>
                   <span aria-hidden="true" className="shrink-0 text-slate-400 dark:text-slate-600">
@@ -487,7 +499,7 @@ export function MockTestRunner({
                       <span>Marked</span>
                     </span>
                   )}
-                  <span className="text-[11px] sm:text-xs font-mono text-slate-700 dark:text-slate-300 tabular-nums whitespace-nowrap">
+                  <span className="text-[11px] sm:text-xs font-medium text-slate-600 dark:text-slate-300 tabular-nums whitespace-nowrap">
                     {selectedOption !== undefined
                       ? `Ans: (${OPTION_LABELS[selectedOption]})`
                       : 'Not answered'}
@@ -567,7 +579,7 @@ export function MockTestRunner({
                     <span>Clear Response</span>
                   </button>
 
-                  <span className="text-[11px] font-mono text-slate-700 dark:text-slate-300 tabular-nums truncate">
+                  <span className="text-xs font-medium text-slate-600 dark:text-slate-300 tabular-nums truncate">
                     {answeredCount}/{questions.length} Done
                   </span>
                 </div>
@@ -636,9 +648,16 @@ export function MockTestRunner({
             </article>
 
             {/* Desktop keyboard hint */}
-            <div className="hidden lg:block mt-3 text-xs text-slate-700 dark:text-slate-300">
-              Keyboard shortcuts: Press <span className="font-mono font-semibold">1–4</span> to pick an
-              option, <span className="font-mono font-semibold">← / →</span> to switch questions.
+            <div className="hidden lg:block mt-3 text-xs text-slate-600 dark:text-slate-400">
+              Keyboard shortcuts: Press{' '}
+              <kbd className="px-1.5 py-0.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#111B2E] font-sans font-semibold text-slate-800 dark:text-slate-200">
+                1–4
+              </kbd>{' '}
+              to pick an option,{' '}
+              <kbd className="px-1.5 py-0.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#111B2E] font-sans font-semibold text-slate-800 dark:text-slate-200">
+                ← / →
+              </kbd>{' '}
+              to switch questions.
             </div>
           </div>
 
@@ -648,10 +667,10 @@ export function MockTestRunner({
             className="hidden lg:block w-80 shrink-0 sticky top-[calc(4.75rem+env(safe-area-inset-top))] bg-white dark:bg-[#111B2E] border border-slate-200 dark:border-slate-800 rounded-xl p-4"
           >
             <div className="flex items-center justify-between mb-3">
-              <h2 className="text-sm font-bold uppercase tracking-wider text-slate-900 dark:text-slate-100">
+              <h2 className="text-sm font-bold text-slate-900 dark:text-slate-100">
                 Question Palette
               </h2>
-              <span className="font-mono text-xs font-semibold text-[#1E3A5F] dark:text-sky-300 tabular-nums">
+              <span className="text-xs font-semibold text-[#1E3A5F] dark:text-sky-300 tabular-nums">
                 {answeredCount}/{questions.length}
               </span>
             </div>
@@ -667,7 +686,7 @@ export function MockTestRunner({
             type="button"
             disabled={currentIndex === 0}
             onClick={handlePrev}
-            className="inline-flex items-center justify-center gap-1 h-10 w-10 sm:h-11 sm:w-auto sm:px-3.5 rounded-lg border border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-100 text-sm font-semibold disabled:opacity-40 cursor-pointer shrink-0"
+            className="inline-flex items-center justify-center gap-1 h-11 w-11 sm:w-auto sm:px-3.5 rounded-lg border border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-100 text-sm font-semibold disabled:opacity-40 cursor-pointer shrink-0"
             aria-label="Previous question"
           >
             <ChevronLeft className="h-5 w-5" aria-hidden="true" />
@@ -679,7 +698,7 @@ export function MockTestRunner({
             onClick={handleToggleMark}
             aria-pressed={isMarked}
             aria-label={isMarked ? 'Unmark question for review' : 'Mark question for review'}
-            className={`inline-flex items-center justify-center gap-1 h-10 w-10 sm:h-11 min-[390px]:w-auto min-[390px]:px-3 rounded-lg border text-xs font-semibold cursor-pointer shrink-0 ${
+            className={`inline-flex items-center justify-center gap-1 h-11 w-11 min-[390px]:w-auto min-[390px]:px-3 rounded-lg border text-xs font-semibold cursor-pointer shrink-0 ${
               isMarked
                 ? 'border-amber-700 dark:border-amber-400 bg-amber-50 dark:bg-amber-950/60 text-amber-950 dark:text-amber-200'
                 : 'border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-100'
@@ -693,7 +712,7 @@ export function MockTestRunner({
             type="button"
             onClick={() => setIsMobilePaletteOpen(true)}
             aria-label={`Open question navigator, ${answeredCount} of ${questions.length} answered`}
-            className="inline-flex items-center justify-center gap-1.5 h-10 sm:h-11 px-2.5 sm:px-3.5 rounded-lg border border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-100 text-xs font-semibold font-mono tabular-nums cursor-pointer shrink-0"
+            className="inline-flex items-center justify-center gap-1.5 h-11 px-2.5 sm:px-3.5 rounded-lg border border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-100 text-xs font-semibold tabular-nums cursor-pointer shrink-0"
           >
             <LayoutGrid className="h-4 w-4 text-[#1E3A5F] dark:text-sky-300 shrink-0" aria-hidden="true" />
             <span>
@@ -705,7 +724,7 @@ export function MockTestRunner({
             <button
               type="button"
               onClick={handleNext}
-              className="flex-1 min-w-0 inline-flex items-center justify-center gap-1 h-10 sm:h-11 px-3 sm:px-4 rounded-lg bg-[#1E3A5F] hover:bg-[#162C49] active:bg-[#102036] dark:bg-sky-400 dark:hover:bg-sky-300 text-white dark:text-slate-950 text-sm font-semibold cursor-pointer whitespace-nowrap"
+              className="flex-1 min-w-0 inline-flex items-center justify-center gap-1 h-11 px-3 sm:px-4 rounded-lg bg-[#1E3A5F] hover:bg-[#162C49] active:bg-[#102036] dark:bg-sky-400 dark:hover:bg-sky-300 text-white dark:text-slate-950 text-sm font-semibold cursor-pointer whitespace-nowrap"
             >
               <span>Next</span>
               <ChevronRight className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -714,7 +733,7 @@ export function MockTestRunner({
             <button
               type="button"
               onClick={() => setShowSubmitModal(true)}
-              className="flex-1 min-w-0 inline-flex items-center justify-center gap-1.5 h-10 sm:h-11 px-3 sm:px-4 rounded-lg bg-emerald-800 dark:bg-emerald-400 text-white dark:text-slate-950 text-sm font-semibold cursor-pointer whitespace-nowrap"
+              className="flex-1 min-w-0 inline-flex items-center justify-center gap-1.5 h-11 px-3 sm:px-4 rounded-lg bg-emerald-800 dark:bg-emerald-400 text-white dark:text-slate-950 text-sm font-semibold cursor-pointer whitespace-nowrap"
             >
               <Send className="h-4 w-4 shrink-0" aria-hidden="true" />
               <span>Submit</span>
@@ -761,6 +780,7 @@ export function MockTestRunner({
           role="dialog"
           aria-modal="true"
           aria-labelledby="submit-modal-title"
+          aria-describedby="submit-modal-desc"
           onClick={(e) => {
             if (e.target === e.currentTarget) setShowSubmitModal(false);
           }}
@@ -772,38 +792,38 @@ export function MockTestRunner({
             >
               Submit {test.title}?
             </h2>
-            <p className="mt-2 text-base text-slate-700 dark:text-slate-300 leading-relaxed">
+            <p id="submit-modal-desc" className="mt-2 text-base text-slate-700 dark:text-slate-300 leading-relaxed">
               Once submitted, your score and full answer key will be displayed immediately.
             </p>
 
             <div className="mt-4 sm:mt-5 grid grid-cols-3 gap-2 text-center">
               <div className="rounded-xl bg-slate-50 dark:bg-[#0B1220] border border-slate-200 dark:border-slate-800 px-2 py-2.5 min-w-0">
-                <div className="font-mono text-lg sm:text-xl font-bold text-[#1E3A5F] dark:text-sky-300 tabular-nums">
+                <div className="font-display text-lg sm:text-xl font-bold text-[#1E3A5F] dark:text-sky-300 tabular-nums">
                   {answeredCount}
                 </div>
-                <div className="text-[11px] sm:text-xs text-slate-700 dark:text-slate-300 mt-0.5 truncate">
+                <div className="text-[11px] sm:text-xs font-medium text-slate-600 dark:text-slate-300 mt-0.5 truncate">
                   Answered
                 </div>
               </div>
               <div className="rounded-xl bg-slate-50 dark:bg-[#0B1220] border border-slate-200 dark:border-slate-800 px-2 py-2.5 min-w-0">
-                <div className="font-mono text-lg sm:text-xl font-bold text-slate-900 dark:text-slate-100 tabular-nums">
+                <div className="font-display text-lg sm:text-xl font-bold text-slate-900 dark:text-slate-100 tabular-nums">
                   {unattemptedCount}
                 </div>
-                <div className="text-[11px] sm:text-xs text-slate-700 dark:text-slate-300 mt-0.5 truncate">
+                <div className="text-[11px] sm:text-xs font-medium text-slate-600 dark:text-slate-300 mt-0.5 truncate">
                   Skipped
                 </div>
               </div>
               <div className="rounded-xl bg-slate-50 dark:bg-[#0B1220] border border-slate-200 dark:border-slate-800 px-2 py-2.5 min-w-0">
-                <div className="font-mono text-lg sm:text-xl font-bold text-amber-900 dark:text-amber-300 tabular-nums">
+                <div className="font-display text-lg sm:text-xl font-bold text-amber-900 dark:text-amber-300 tabular-nums">
                   {markedCount}
                 </div>
-                <div className="text-[11px] sm:text-xs text-slate-700 dark:text-slate-300 mt-0.5 truncate">
+                <div className="text-[11px] sm:text-xs font-medium text-slate-600 dark:text-slate-300 mt-0.5 truncate">
                   Marked
                 </div>
               </div>
             </div>
 
-            <div className="mt-3 text-xs sm:text-sm font-mono text-slate-700 dark:text-slate-300 text-center tabular-nums">
+            <div className="mt-3 text-xs sm:text-sm font-medium text-slate-600 dark:text-slate-300 text-center tabular-nums">
               Time Remaining: {formatDurationClock(remainingSeconds)}
             </div>
 
@@ -834,6 +854,7 @@ export function MockTestRunner({
           role="dialog"
           aria-modal="true"
           aria-labelledby="exit-modal-title"
+          aria-describedby="exit-modal-desc"
           onClick={(e) => {
             if (e.target === e.currentTarget) setShowExitModal(false);
           }}
@@ -845,9 +866,9 @@ export function MockTestRunner({
             >
               Pause {test.title}?
             </h2>
-            <p className="mt-2 text-base text-slate-700 dark:text-slate-300 leading-relaxed">
+            <p id="exit-modal-desc" className="mt-2 text-base text-slate-700 dark:text-slate-300 leading-relaxed">
               Your {answeredCount} answered questions and remaining time (
-              <span className="font-mono font-semibold tabular-nums">
+              <span className="font-semibold text-slate-900 dark:text-slate-100 tabular-nums">
                 {formatDurationClock(remainingSeconds)}
               </span>
               ) are automatically saved on this device. You can resume anytime.

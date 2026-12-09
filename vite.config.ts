@@ -16,9 +16,15 @@ export default defineConfig(() => {
         name: 'resolve-social-meta-urls',
         transformIndexHtml(html: string): string {
           const ogImageUrl = rawSiteUrl ? `${rawSiteUrl}/og-preview.jpg?v=3` : './og-preview.jpg?v=3';
-          const socialUrlTags = rawSiteUrl
-            ? `<link rel="canonical" href="${rawSiteUrl}/" />\n    <meta property="og:url" content="${rawSiteUrl}/" />`
-            : '';
+          const socialTags: string[] = [];
+          if (rawSiteUrl) {
+            socialTags.push(`<link rel="canonical" href="${rawSiteUrl}/" />`);
+            socialTags.push(`<meta property="og:url" content="${rawSiteUrl}/" />`);
+            if (rawSiteUrl.startsWith('https://')) {
+              socialTags.push(`<meta property="og:image:secure_url" content="${ogImageUrl}" />`);
+            }
+          }
+          const socialUrlTags = socialTags.join('\n    ');
 
           return html
             .replaceAll('__OG_IMAGE_URL__', ogImageUrl)
@@ -37,7 +43,7 @@ export default defineConfig(() => {
             return;
           }
 
-          // Replace experimental margin-trim feature query emitted by Tailwind v4 with standard CSS property
+          // Replace experimental margin-trim feature query emitted by Tailwind v4 (handles both minified & spaced CSS)
           const distAssetsDir = path.resolve(distDir, 'assets');
           if (fs.existsSync(distAssetsDir)) {
             for (const file of fs.readdirSync(distAssetsDir)) {
@@ -47,7 +53,7 @@ export default defineConfig(() => {
                 if (css.includes('margin-trim')) {
                   fs.writeFileSync(
                     cssPath,
-                    css.replaceAll('margin-trim: block', 'aspect-ratio: 1'),
+                    css.replace(/margin-trim:\s*block/g, 'aspect-ratio:1'),
                     'utf8'
                   );
                 }

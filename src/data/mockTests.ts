@@ -202,22 +202,65 @@ export function loadProgress(testId: string): MockTestProgress | null {
     if (!raw) return null;
     const parsed = JSON.parse(raw) as Partial<MockTestProgress>;
     if (
+      !parsed ||
+      typeof parsed !== 'object' ||
       parsed.testId !== testId ||
       typeof parsed.remainingSeconds !== 'number' ||
+      !Number.isFinite(parsed.remainingSeconds) ||
       typeof parsed.currentIndex !== 'number' ||
+      !Number.isFinite(parsed.currentIndex) ||
       typeof parsed.answers !== 'object' ||
-      parsed.answers === null
+      parsed.answers === null ||
+      Array.isArray(parsed.answers)
     ) {
       return null;
     }
+
+    const sanitizedAnswers: Record<number, number> = {};
+    for (const [k, v] of Object.entries(parsed.answers)) {
+      const idx = Number(k);
+      if (
+        Number.isInteger(idx) &&
+        idx >= 0 &&
+        idx < QUESTIONS_PER_MOCK &&
+        typeof v === 'number' &&
+        Number.isInteger(v) &&
+        v >= 0 &&
+        v <= 3
+      ) {
+        sanitizedAnswers[idx] = v;
+      }
+    }
+
+    const sanitizedMarked = Array.isArray(parsed.markedForReview)
+      ? parsed.markedForReview.filter(
+          (idx): idx is number =>
+            typeof idx === 'number' &&
+            Number.isInteger(idx) &&
+            idx >= 0 &&
+            idx < QUESTIONS_PER_MOCK
+        )
+      : [];
+
+    const clampedRemaining = Math.min(Math.max(0, Math.floor(parsed.remainingSeconds)), DURATION_SECONDS);
+    if (clampedRemaining <= 0) {
+      return null;
+    }
+
     return {
       testId,
-      answers: parsed.answers,
-      markedForReview: Array.isArray(parsed.markedForReview) ? parsed.markedForReview : [],
-      currentIndex: Math.min(Math.max(0, parsed.currentIndex), QUESTIONS_PER_MOCK - 1),
-      remainingSeconds: Math.min(Math.max(0, parsed.remainingSeconds), DURATION_SECONDS),
-      startedAt: typeof parsed.startedAt === 'number' ? parsed.startedAt : Date.now(),
-      updatedAt: typeof parsed.updatedAt === 'number' ? parsed.updatedAt : Date.now(),
+      answers: sanitizedAnswers,
+      markedForReview: Array.from(new Set(sanitizedMarked)),
+      currentIndex: Math.min(Math.max(0, Math.floor(parsed.currentIndex)), QUESTIONS_PER_MOCK - 1),
+      remainingSeconds: clampedRemaining,
+      startedAt:
+        typeof parsed.startedAt === 'number' && Number.isFinite(parsed.startedAt)
+          ? parsed.startedAt
+          : Date.now(),
+      updatedAt:
+        typeof parsed.updatedAt === 'number' && Number.isFinite(parsed.updatedAt)
+          ? parsed.updatedAt
+          : Date.now(),
     };
   } catch {
     return null;
@@ -259,8 +302,46 @@ export function loadHistoryMap(): Record<string, MockTestHistoryEntry> {
     const raw = window.localStorage.getItem(HISTORY_STORAGE_KEY);
     if (!raw) return {};
     const parsed = JSON.parse(raw) as unknown;
-    if (!parsed || typeof parsed !== 'object') return {};
-    return parsed as Record<string, MockTestHistoryEntry>;
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return {};
+
+    const validIds = new Set(MOCK_TESTS.map((t) => t.id));
+    const sanitized: Record<string, MockTestHistoryEntry> = {};
+
+    for (const [key, val] of Object.entries(parsed as Record<string, unknown>)) {
+      if (!validIds.has(key) || !val || typeof val !== 'object' || Array.isArray(val)) continue;
+      const entry = val as Partial<MockTestHistoryEntry>;
+      const lr = entry.lastResult;
+      if (
+        typeof entry.attempts === 'number' &&
+        Number.isFinite(entry.attempts) &&
+        entry.attempts > 0 &&
+        typeof entry.bestScore === 'number' &&
+        Number.isFinite(entry.bestScore) &&
+        typeof entry.bestPercentage === 'number' &&
+        Number.isFinite(entry.bestPercentage) &&
+        lr &&
+        typeof lr === 'object' &&
+        typeof lr.correct === 'number' &&
+        typeof lr.incorrect === 'number' &&
+        typeof lr.unattempted === 'number' &&
+        typeof lr.total === 'number' &&
+        typeof lr.percentage === 'number' &&
+        typeof lr.timeTakenSeconds === 'number' &&
+        typeof lr.completedAt === 'number' &&
+        lr.answers &&
+        typeof lr.answers === 'object' &&
+        !Array.isArray(lr.answers)
+      ) {
+        sanitized[key] = {
+          attempts: entry.attempts,
+          bestScore: entry.bestScore,
+          bestPercentage: entry.bestPercentage,
+          lastResult: lr,
+        };
+      }
+    }
+
+    return sanitized;
   } catch {
     return {};
   }

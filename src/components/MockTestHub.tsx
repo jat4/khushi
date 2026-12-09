@@ -44,14 +44,14 @@ export function MockTestHub({
   return (
     <>
       {/* Editorial Hero for Mock Tests */}
-      <section className="bg-white dark:bg-[#0F172A] border-b border-slate-200 dark:border-slate-800">
+      <section className="overflow-x-clip bg-white dark:bg-[#0F172A] border-b border-slate-200 dark:border-slate-800">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 py-7 sm:py-11">
-          <div className="max-w-3xl">
-            <div className="font-mono text-base font-semibold tracking-[0.06em] sm:tracking-[0.08em] uppercase text-[#1E3A5F] dark:text-sky-300">
+          <div className="max-w-3xl min-w-0">
+            <div className="text-sm sm:text-base font-semibold text-[#1E3A5F] dark:text-sky-300">
               NCC (SD / SW) · 4-Option MCQ Mock Series
             </div>
 
-            <h1 className="mt-2.5 sm:mt-3 text-3xl sm:text-4xl lg:text-[42px] font-extrabold tracking-tight text-slate-900 dark:text-slate-50 leading-[1.15] text-balance">
+            <h1 className="mt-2.5 sm:mt-3 text-3xl sm:text-4xl lg:text-[42px] font-extrabold tracking-[-0.025em] text-slate-900 dark:text-slate-50 leading-[1.14] text-balance">
               Mock Tests
             </h1>
 
@@ -64,12 +64,12 @@ export function MockTestHub({
 
             {/* Unboxed Metrics Summary */}
             <div className="mt-5 sm:mt-6 pt-4 sm:pt-5 border-t border-slate-100 dark:border-slate-800 space-y-2.5 text-sm text-slate-700 dark:text-slate-300">
-              <div className="grid grid-cols-3 gap-3 sm:flex sm:flex-wrap sm:items-center sm:gap-x-3 sm:gap-y-1.5">
-                <div>
-                  <span className="block sm:inline font-mono text-base sm:text-sm font-bold text-[#1E3A5F] dark:text-sky-300 tabular-nums">
+              <div className="grid grid-cols-3 gap-2 sm:flex sm:flex-wrap sm:items-center sm:gap-x-3 sm:gap-y-1.5">
+                <div className="min-w-0">
+                  <span className="block sm:inline font-display text-base sm:text-sm font-bold text-[#1E3A5F] dark:text-sky-300 tabular-nums">
                     {TOTAL_MOCK_TESTS} Tests
                   </span>
-                  <span className="block sm:hidden text-xs text-slate-700 dark:text-slate-300">
+                  <span className="block sm:hidden text-xs text-slate-600 dark:text-slate-300">
                     Full-Length
                   </span>
                 </div>
@@ -78,11 +78,11 @@ export function MockTestHub({
                   ·
                 </span>
 
-                <div>
-                  <div className="font-mono text-base sm:text-sm font-semibold text-slate-900 dark:text-slate-100 tabular-nums">
+                <div className="min-w-0">
+                  <div className="font-display text-base sm:text-sm font-semibold text-slate-900 dark:text-slate-100 tabular-nums">
                     {QUESTIONS_PER_MOCK} MCQs
                   </div>
-                  <div className="text-xs sm:hidden text-slate-700 dark:text-slate-300">
+                  <div className="text-xs sm:hidden text-slate-600 dark:text-slate-300">
                     Per Test
                   </div>
                 </div>
@@ -91,11 +91,11 @@ export function MockTestHub({
                   ·
                 </span>
 
-                <div>
-                  <div className="font-mono text-base sm:text-sm font-semibold sm:font-normal text-slate-900 dark:text-slate-100 sm:text-slate-700 sm:dark:text-slate-300 tabular-nums">
+                <div className="min-w-0">
+                  <div className="font-display sm:font-sans text-base sm:text-sm font-semibold sm:font-medium text-slate-900 dark:text-slate-100 sm:text-slate-700 sm:dark:text-slate-300 tabular-nums">
                     2 Hours
                   </div>
-                  <div className="text-xs sm:hidden text-slate-700 dark:text-slate-300">
+                  <div className="text-xs sm:hidden text-slate-600 dark:text-slate-300 tabular-nums">
                     {DURATION_MINUTES} Min Timer
                   </div>
                 </div>
@@ -104,12 +104,12 @@ export function MockTestHub({
                   ·
                 </span>
 
-                <span className="hidden sm:inline font-mono tabular-nums">
+                <span className="hidden sm:inline font-medium tabular-nums">
                   {TOTAL_MOCK_QUESTIONS.toLocaleString('en-US')} Unique Questions (Books 2, 4 &amp; 6)
                 </span>
               </div>
 
-              <div className="flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-xs sm:text-sm text-slate-700 dark:text-slate-300 tabular-nums">
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs sm:text-sm font-medium text-slate-600 dark:text-slate-300 tabular-nums">
                 <span className="sm:hidden">
                   {TOTAL_MOCK_QUESTIONS.toLocaleString('en-US')} Unique 4-Option MCQs · Books 2, 4
                   &amp; 6
@@ -133,7 +133,7 @@ export function MockTestHub({
       </section>
 
       {/* Mock Tests Grid */}
-      <section className="max-w-6xl mx-auto px-4 sm:px-6 py-7 sm:py-12">
+      <section className="overflow-x-clip max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-12">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-6 sm:mb-8">
           <div>
             <h2 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-slate-50 tracking-tight">
@@ -168,6 +168,7 @@ export function MockTestHub({
             const history = historyMap[test.id];
             const progress = progressMap[test.id];
             const isLoading = loadingTestId === test.id;
+            const isAnyLoading = loadingTestId !== null;
             const answeredInProgress = progress ? Object.keys(progress.answers).length : 0;
 
             return (
@@ -177,9 +178,9 @@ export function MockTestHub({
               >
                 <div className="min-w-0">
                   {/* Unboxed Top Metadata Row */}
-                  <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 text-xs font-mono font-semibold uppercase tracking-wider text-slate-700 dark:text-slate-300 tabular-nums">
+                  <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 text-xs font-semibold text-slate-600 dark:text-slate-300 tabular-nums">
                     <span className="text-[#1E3A5F] dark:text-sky-300">
-                      SET {String(test.number).padStart(2, '0')} / {String(TOTAL_MOCK_TESTS).padStart(2, '0')}
+                      Set {String(test.number).padStart(2, '0')} of {String(TOTAL_MOCK_TESTS).padStart(2, '0')}
                     </span>
                     <span>150 MCQs · 2 Hrs</span>
                   </div>
@@ -194,7 +195,7 @@ export function MockTestHub({
 
                   {/* Book Coverage Breakdown */}
                   <div className="mt-4 pt-3.5 border-t border-slate-100 dark:border-slate-800 space-y-2 text-sm text-slate-700 dark:text-slate-300">
-                    <div className="flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-xs sm:text-sm tabular-nums">
+                    <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs sm:text-sm font-medium tabular-nums">
                       <span>Book 2: {test.bookCounts.book2} Qs</span>
                       <span aria-hidden="true">·</span>
                       <span>Book 4: {test.bookCounts.book4} Qs</span>
@@ -202,7 +203,7 @@ export function MockTestHub({
                       <span>Book 6: {test.bookCounts.book6} Qs</span>
                     </div>
 
-                    <div className="flex items-start gap-2 text-xs sm:text-sm text-slate-700 dark:text-slate-300">
+                    <div className="flex items-start gap-2 text-xs sm:text-sm text-slate-600 dark:text-slate-300">
                       <Clock className="mt-0.5 h-4 w-4 text-[#1E3A5F] dark:text-sky-300 shrink-0" aria-hidden="true" />
                       <span>Duration: 2 Hours ({test.durationMinutes} Minutes) · 4 Options</span>
                     </div>
@@ -217,7 +218,7 @@ export function MockTestHub({
                           Paused · {answeredInProgress}/{test.totalQuestions} done
                         </span>
                       </span>
-                      <span className="font-mono text-xs">
+                      <span className="text-xs font-semibold tabular-nums">
                         {formatDurationClock(progress.remainingSeconds)} left
                       </span>
                     </div>
@@ -231,7 +232,7 @@ export function MockTestHub({
                           Best: {history.bestScore}/{test.totalQuestions} ({history.bestPercentage}%)
                         </span>
                       </span>
-                      <span className="text-xs font-mono">
+                      <span className="text-xs font-semibold tabular-nums">
                         {history.attempts} {history.attempts === 1 ? 'try' : 'tries'}
                       </span>
                     </div>
@@ -241,47 +242,54 @@ export function MockTestHub({
                 {/* Action Buttons */}
                 <div className="mt-5 pt-4 border-t border-slate-100 dark:border-slate-800 flex flex-col gap-2.5">
                   {progress ? (
-                    <div className="flex items-center gap-2.5">
+                    <div className="flex items-center gap-2 sm:gap-2.5 min-w-0">
                       <button
                         type="button"
-                        disabled={isLoading}
+                        disabled={isAnyLoading}
                         onClick={() => onStartTest(test, 'resume')}
-                        className="flex-1 inline-flex items-center justify-center gap-2 min-h-[48px] px-4 py-2.5 rounded-lg bg-[#1E3A5F] hover:bg-[#162C49] active:bg-[#102036] dark:bg-sky-400 dark:hover:bg-sky-300 text-white dark:text-slate-950 font-semibold text-sm sm:text-base transition-colors cursor-pointer disabled:opacity-60"
+                        className="flex-1 min-w-0 inline-flex items-center justify-center gap-1.5 sm:gap-2 min-h-[48px] px-3 sm:px-4 py-2.5 rounded-lg bg-[#1E3A5F] hover:bg-[#162C49] active:bg-[#102036] dark:bg-sky-400 dark:hover:bg-sky-300 text-white dark:text-slate-950 font-semibold text-sm sm:text-base transition-colors cursor-pointer disabled:opacity-60 whitespace-nowrap"
                       >
-                        <Play className="h-4 w-4" aria-hidden="true" />
-                        <span>{isLoading ? 'Loading…' : 'Resume Test'}</span>
+                        <Play className="h-4 w-4 shrink-0" aria-hidden="true" />
+                        {isLoading ? (
+                          <span className="truncate">Loading…</span>
+                        ) : (
+                          <>
+                            <span className="min-[360px]:hidden">Resume</span>
+                            <span className="hidden min-[360px]:inline">Resume Test</span>
+                          </>
+                        )}
                       </button>
                       <button
                         type="button"
-                        disabled={isLoading}
+                        disabled={isAnyLoading}
                         onClick={() => onStartTest(test, 'fresh')}
-                        className="inline-flex items-center justify-center gap-1.5 min-h-[48px] px-3.5 py-2.5 rounded-lg border border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-100 hover:bg-slate-50 dark:hover:bg-slate-800 font-semibold text-sm transition-colors cursor-pointer disabled:opacity-60"
+                        className="inline-flex items-center justify-center gap-1.5 min-h-[48px] px-3 sm:px-3.5 py-2.5 rounded-lg border border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-100 hover:bg-slate-50 dark:hover:bg-slate-800 font-semibold text-sm transition-colors cursor-pointer disabled:opacity-60 whitespace-nowrap shrink-0"
                         aria-label={`Restart ${test.title} from beginning`}
                       >
-                        <RotateCcw className="h-4 w-4" aria-hidden="true" />
+                        <RotateCcw className="h-4 w-4 shrink-0" aria-hidden="true" />
                         <span>Restart</span>
                       </button>
                     </div>
                   ) : (
-                    <div className="flex items-center gap-2.5">
+                    <div className="flex items-center gap-2 sm:gap-2.5 min-w-0">
                       <button
                         type="button"
-                        disabled={isLoading}
+                        disabled={isAnyLoading}
                         onClick={() => onStartTest(test, 'fresh')}
-                        className="flex-1 inline-flex items-center justify-center gap-2 min-h-[48px] px-4 py-2.5 rounded-lg bg-[#1E3A5F] hover:bg-[#162C49] active:bg-[#102036] dark:bg-sky-400 dark:hover:bg-sky-300 text-white dark:text-slate-950 font-semibold text-sm sm:text-base transition-colors cursor-pointer disabled:opacity-60"
+                        className="flex-1 min-w-0 inline-flex items-center justify-center gap-1.5 sm:gap-2 min-h-[48px] px-3 sm:px-4 py-2.5 rounded-lg bg-[#1E3A5F] hover:bg-[#162C49] active:bg-[#102036] dark:bg-sky-400 dark:hover:bg-sky-300 text-white dark:text-slate-950 font-semibold text-sm sm:text-base transition-colors cursor-pointer disabled:opacity-60 whitespace-nowrap"
                       >
-                        <Play className="h-4 w-4" aria-hidden="true" />
-                        <span>{isLoading ? 'Loading…' : 'Start Now'}</span>
+                        <Play className="h-4 w-4 shrink-0" aria-hidden="true" />
+                        <span className="truncate">{isLoading ? 'Loading…' : 'Start Now'}</span>
                       </button>
 
                       {history && (
                         <button
                           type="button"
-                          disabled={isLoading}
+                          disabled={isAnyLoading}
                           onClick={() => onViewLastResult(test)}
-                          className="inline-flex items-center justify-center gap-1.5 min-h-[48px] px-3.5 py-2.5 rounded-lg border border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-100 hover:bg-slate-50 dark:hover:bg-slate-800 font-semibold text-sm transition-colors cursor-pointer disabled:opacity-60"
+                          className="inline-flex items-center justify-center gap-1.5 min-h-[48px] px-3 sm:px-3.5 py-2.5 rounded-lg border border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-100 hover:bg-slate-50 dark:hover:bg-slate-800 font-semibold text-sm transition-colors cursor-pointer disabled:opacity-60 whitespace-nowrap shrink-0"
                         >
-                          <FileCheck2 className="h-4 w-4" aria-hidden="true" />
+                          <FileCheck2 className="h-4 w-4 shrink-0" aria-hidden="true" />
                           <span>Result</span>
                         </button>
                       )}

@@ -137,7 +137,7 @@ export function MockTestResult({
       <section className="w-full max-w-full overflow-hidden bg-white dark:bg-[#111B2E] border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-7 shadow-[0_1px_2px_rgba(15,23,42,0.04)] dark:shadow-none">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 sm:gap-6 pb-5 sm:pb-6 border-b border-slate-200/80 dark:border-slate-800">
           <div className="min-w-0 flex-1">
-            <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 font-mono text-sm font-semibold text-[#1E3A5F] dark:text-sky-300">
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-sm font-semibold text-[#1E3A5F] dark:text-sky-300">
               <span>{test.title}</span>
               <span aria-hidden="true">·</span>
               <span>Exam Scorecard</span>
@@ -145,7 +145,7 @@ export function MockTestResult({
             <h1 className="mt-1.5 text-xl sm:text-3xl font-extrabold text-slate-900 dark:text-slate-50 tracking-tight leading-snug text-balance [overflow-wrap:anywhere]">
               {test.hindiSubtitle}
             </h1>
-            <div className="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs sm:text-sm text-slate-700 dark:text-slate-300 font-mono tabular-nums">
+            <div className="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs sm:text-sm font-medium text-slate-600 dark:text-slate-300 tabular-nums">
               <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
                 <Clock className="h-4 w-4 shrink-0 text-[#1E3A5F] dark:text-sky-300" aria-hidden="true" />
                 <span>Time: {formatDurationClock(result.timeTakenSeconds)}</span>
@@ -174,7 +174,7 @@ export function MockTestResult({
                   <div className="text-xs font-semibold text-slate-600 dark:text-slate-300">
                     Final Score
                   </div>
-                  <div className="font-mono text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-slate-50 leading-tight tabular-nums whitespace-nowrap">
+                  <div className="font-display text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-slate-50 leading-tight tracking-tight tabular-nums whitespace-nowrap">
                     {result.correct}
                     <span className="text-base sm:text-lg font-bold text-slate-500 dark:text-slate-400">
                       /{result.total}
@@ -184,7 +184,7 @@ export function MockTestResult({
               </div>
 
               <div className="md:ml-auto md:pl-3 md:border-l md:border-slate-200 dark:md:border-slate-800 text-right shrink-0">
-                <div className="font-mono text-xl sm:text-2xl font-extrabold text-[#1E3A5F] dark:text-sky-300 leading-tight tabular-nums">
+                <div className="font-display text-xl sm:text-2xl font-extrabold text-[#1E3A5F] dark:text-sky-300 leading-tight tracking-tight tabular-nums">
                   {result.percentage}%
                 </div>
                 <div className="text-xs font-medium text-slate-600 dark:text-slate-300">
@@ -216,7 +216,7 @@ export function MockTestResult({
               Correct
             </div>
             <div className="mt-1 sm:mt-1.5 flex items-center justify-between gap-1">
-              <span className="font-mono text-xl sm:text-3xl font-extrabold text-emerald-950 dark:text-emerald-100 leading-none tabular-nums">
+              <span className="font-display text-xl sm:text-3xl font-extrabold text-emerald-950 dark:text-emerald-100 leading-none tracking-tight tabular-nums">
                 {result.correct}
               </span>
               <CheckCircle2
@@ -231,7 +231,7 @@ export function MockTestResult({
               Incorrect
             </div>
             <div className="mt-1 sm:mt-1.5 flex items-center justify-between gap-1">
-              <span className="font-mono text-xl sm:text-3xl font-extrabold text-red-950 dark:text-red-100 leading-none tabular-nums">
+              <span className="font-display text-xl sm:text-3xl font-extrabold text-red-950 dark:text-red-100 leading-none tracking-tight tabular-nums">
                 {result.incorrect}
               </span>
               <XCircle
@@ -246,7 +246,7 @@ export function MockTestResult({
               Skipped
             </div>
             <div className="mt-1 sm:mt-1.5 flex items-center justify-between gap-1">
-              <span className="font-mono text-xl sm:text-3xl font-extrabold text-slate-900 dark:text-slate-100 leading-none tabular-nums">
+              <span className="font-display text-xl sm:text-3xl font-extrabold text-slate-900 dark:text-slate-100 leading-none tracking-tight tabular-nums">
                 {result.unattempted}
               </span>
               <MinusCircle
@@ -273,17 +273,20 @@ export function MockTestResult({
                 >
                   <div className="flex items-center justify-between gap-2 text-sm font-semibold text-slate-900 dark:text-slate-100">
                     <span className="min-w-0 truncate">{BOOK_SHORT_NAMES[bnum]}</span>
-                    <span className="shrink-0 font-mono tabular-nums text-[#1E3A5F] dark:text-sky-300">
+                    <span className="shrink-0 font-display font-bold tabular-nums text-[#1E3A5F] dark:text-sky-300">
                       {st.correct}/{st.total}
                     </span>
                   </div>
-                  <div className="mt-2.5 h-2 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
+                  <div
+                    aria-hidden="true"
+                    className="mt-2.5 h-2 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden"
+                  >
                     <div
                       className="h-full rounded-full bg-[#1E3A5F] dark:bg-sky-400"
                       style={{ width: `${pct}%` }}
                     />
                   </div>
-                  <div className="mt-2 flex items-center justify-between gap-2 text-xs font-mono text-slate-700 dark:text-slate-300 tabular-nums">
+                  <div className="mt-2 flex items-center justify-between gap-2 text-xs font-medium text-slate-600 dark:text-slate-300 tabular-nums">
                     <span>{pct}% score</span>
                     <span className="shrink-0">{st.attempted} attempted</span>
                   </div>
@@ -295,7 +298,10 @@ export function MockTestResult({
       </section>
 
       {/* Answer Key & Question-by-Question Review */}
-      <section id="answer-review-section" className="mt-6 sm:mt-8 w-full max-w-full">
+      <section
+        id="answer-review-section"
+        className="scroll-mt-[calc(4rem+env(safe-area-inset-top))] sm:scroll-mt-[calc(4.5rem+env(safe-area-inset-top))] mt-6 sm:mt-8 w-full max-w-full"
+      >
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-3.5 sm:gap-4 mb-4 sm:mb-5">
           <div className="min-w-0">
             <h2 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-slate-50 tracking-tight">
@@ -400,7 +406,7 @@ export function MockTestResult({
                 <article className="w-full max-w-full overflow-hidden bg-white dark:bg-[#111B2E] border border-slate-300 dark:border-slate-700 rounded-2xl">
                   {/* Compact Question Review Header Strip */}
                   <div className="flex items-center justify-between gap-2 px-3.5 sm:px-5 py-2.5 bg-slate-100/90 dark:bg-[#162238] border-b border-slate-300/80 dark:border-slate-700 text-xs">
-                    <div className="flex items-center gap-1.5 min-w-0 font-mono font-semibold text-slate-700 dark:text-slate-300 tabular-nums">
+                    <div className="flex items-center gap-1.5 min-w-0 font-semibold text-slate-700 dark:text-slate-300 tabular-nums">
                       <span className="shrink-0 font-bold text-[#1E3A5F] dark:text-sky-300">
                         Q{idx + 1}
                       </span>
@@ -514,7 +520,7 @@ export function MockTestResult({
               <span className="hidden min-[400px]:inline">Previous</span>
             </button>
 
-            <span className="font-mono text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-300 tabular-nums whitespace-nowrap">
+            <span className="text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-300 tabular-nums whitespace-nowrap">
               <span className="min-[400px]:hidden">
                 {safePage} / {totalPages}
               </span>

@@ -516,7 +516,7 @@ export default function App() {
         Skip to main content
       </a>
 
-      {/* Flagship 3-Zone Frosted-Glass Fixed Top Navigation Bar */}
+      {/* Flagship 2-Zone Frosted-Glass Fixed Top Navigation Bar */}
       <header
         className={`fixed-nav-surface fixed top-0 inset-x-0 z-40 w-full pt-[env(safe-area-inset-top)] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] border-b transition-[background-color,border-color,box-shadow] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${
           isScrolled || mobileMenuOpen
@@ -525,7 +525,7 @@ export default function App() {
         }`}
       >
         <div className="max-w-6xl mx-auto px-4 sm:px-6 h-15 sm:h-[68px] flex items-center justify-between gap-4 md:gap-8">
-          {/* Zone 1: Refined Brand Wordmark */}
+          {/* Left: Refined Brand Wordmark */}
           <button
             type="button"
             onClick={() => openBooksView()}
@@ -537,10 +537,10 @@ export default function App() {
             <span className="truncate">Study Material</span>
           </button>
 
-          {/* Zone 2: Clean Unboxed Typography Navigation Links (Desktop) */}
+          {/* Right (Desktop): Clean Unboxed Typography Navigation Links */}
           <nav
             aria-label="Primary navigation"
-            className="hidden md:flex items-center gap-9 h-full"
+            className="hidden md:flex items-center gap-9 h-full shrink-0"
           >
             <button
               type="button"
@@ -582,14 +582,13 @@ export default function App() {
             </button>
           </nav>
 
-          {/* Zone 3: Single Primary Action (Desktop) + Quick CTA & Menu Toggle (Mobile) */}
-          <div className="flex items-center gap-2 shrink-0">
-            {/* Desktop Single Primary CTA */}
+          {/* Right (Mobile Only): 1-Tap Quick Action + Clean Menu Toggle */}
+          <div className="flex md:hidden items-center gap-2 shrink-0">
             {isMockView ? (
               <button
                 type="button"
                 onClick={() => openBooksView('books')}
-                className="premium-btn-secondary hidden md:inline-flex items-center justify-center h-10 px-4 rounded-[11px] text-slate-900 dark:text-slate-100 text-[13.5px] font-semibold whitespace-nowrap shrink-0 cursor-pointer"
+                className="premium-btn-secondary inline-flex items-center justify-center h-10 px-3.5 rounded-[10px] text-slate-900 dark:text-slate-100 text-[13px] font-semibold whitespace-nowrap shrink-0 cursor-pointer"
               >
                 PDF Books
               </button>
@@ -597,30 +596,7 @@ export default function App() {
               <button
                 type="button"
                 onClick={openMockHub}
-                className="premium-btn-primary group hidden md:inline-flex items-center justify-center gap-1.5 h-10 px-4 rounded-[11px] text-white dark:text-slate-950 text-[13.5px] font-semibold whitespace-nowrap shrink-0 cursor-pointer"
-              >
-                <span>Start Mock Test</span>
-                <ArrowRight
-                  className="h-4 w-4 shrink-0 transition-transform duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:translate-x-0.5"
-                  aria-hidden="true"
-                />
-              </button>
-            )}
-
-            {/* Mobile 1-Tap Quick Action + Clean Menu Toggle */}
-            {isMockView ? (
-              <button
-                type="button"
-                onClick={() => openBooksView('books')}
-                className="premium-btn-secondary md:hidden inline-flex items-center justify-center h-10 px-3.5 rounded-[10px] text-slate-900 dark:text-slate-100 text-[13px] font-semibold whitespace-nowrap shrink-0 cursor-pointer"
-              >
-                PDF Books
-              </button>
-            ) : (
-              <button
-                type="button"
-                onClick={openMockHub}
-                className="premium-btn-primary md:hidden inline-flex items-center justify-center h-10 px-3.5 rounded-[10px] text-white dark:text-slate-950 text-[13px] font-semibold whitespace-nowrap shrink-0 cursor-pointer"
+                className="premium-btn-primary inline-flex items-center justify-center h-10 px-3.5 rounded-[10px] text-white dark:text-slate-950 text-[13px] font-semibold whitespace-nowrap shrink-0 cursor-pointer"
               >
                 Mock Test
               </button>
@@ -632,7 +608,7 @@ export default function App() {
               aria-expanded={mobileMenuOpen}
               aria-controls="mobile-nav-drawer"
               aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
-              className={`md:hidden inline-flex items-center justify-center h-10 w-10 rounded-[10px] transition-colors duration-200 cursor-pointer shrink-0 ${
+              className={`inline-flex items-center justify-center h-10 w-10 rounded-[10px] transition-colors duration-200 cursor-pointer shrink-0 ${
                 mobileMenuOpen
                   ? 'bg-slate-900/[0.07] dark:bg-white/[0.1] text-slate-950 dark:text-white'
                   : 'text-slate-700 hover:text-slate-950 hover:bg-slate-900/[0.05] dark:text-slate-200 dark:hover:text-white dark:hover:bg-white/[0.08]'

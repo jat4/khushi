@@ -29,6 +29,7 @@ interface MockTestRunnerProps {
   test: MockTestMeta;
   questions: MockQuestion[];
   initialProgress: MockTestProgress | null;
+  externalExitPromptTick?: number;
   onComplete: (result: MockTestResultRecord) => void;
   onExit: () => void;
 }
@@ -39,6 +40,7 @@ export function MockTestRunner({
   test,
   questions,
   initialProgress,
+  externalExitPromptTick = 0,
   onComplete,
   onExit,
 }: MockTestRunnerProps) {
@@ -59,6 +61,11 @@ export function MockTestRunner({
   const [showExitModal, setShowExitModal] = useState(false);
 
   const startedAtRef = useRef<number>(initialProgress?.startedAt ?? Date.now());
+  const deadlineMsRef = useRef<number>(Date.now() + remainingSeconds * 1000);
+  const submitCancelBtnRef = useRef<HTMLButtonElement | null>(null);
+  const exitCancelBtnRef = useRef<HTMLButtonElement | null>(null);
+  const paletteCloseBtnRef = useRef<HTMLButtonElement | null>(null);
+  const initialExitTickRef = useRef<number>(externalExitPromptTick);
   const submittedRef = useRef(false);
   const stateRef = useRef({
     answers,
@@ -97,18 +104,24 @@ export function MockTestRunner({
     onComplete(result);
   }, [onComplete, questions, test.id]);
 
-  // Countdown Timer (1s tick)
+  // Drift-free wall-clock countdown timer (stays accurate even when mobile tabs sleep)
   useEffect(() => {
-    const interval = window.setInterval(() => {
-      setRemainingSeconds((prev) => {
-        if (prev <= 1) {
-          window.clearInterval(interval);
-          return 0;
-        }
-        return prev - 1;
-      });
-    }, 1000);
-    return () => window.clearInterval(interval);
+    const syncRemaining = () => {
+      const next = Math.max(0, Math.ceil((deadlineMsRef.current - Date.now()) / 1000));
+      setRemainingSeconds((prev) => (prev === next ? prev : next));
+    };
+
+    const interval = window.setInterval(syncRemaining, 1000);
+    const onVisibility = () => {
+      if (document.visibilityState === 'visible') {
+        syncRemaining();
+      }
+    };
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => {
+      window.clearInterval(interval);
+      document.removeEventListener('visibilitychange', onVisibility);
+    };
   }, []);
 
   // Auto-submit when timer hits 0
@@ -241,14 +254,44 @@ export function MockTestRunner({
     handlePrev,
   ]);
 
-  // Lock background page scroll while mobile sheet or modals are open
+  // Open Pause & Exit confirmation modal if browser Back is triggered during the exam
+  useEffect(() => {
+    if (externalExitPromptTick !== initialExitTickRef.current) {
+      initialExitTickRef.current = externalExitPromptTick;
+      setIsMobilePaletteOpen(false);
+      setShowSubmitModal(false);
+      setShowExitModal(true);
+    }
+  }, [externalExitPromptTick]);
+
+  // Auto-close mobile palette drawer if viewport widens to desktop (>= 1024px) to prevent scroll lock trap
+  useEffect(() => {
+    if (!isMobilePaletteOpen) return;
+    const onResize = () => {
+      if (window.innerWidth >= 1024) setIsMobilePaletteOpen(false);
+    };
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, [isMobilePaletteOpen]);
+
+  // Lock background page scroll while mobile sheet or modals are open and move focus cleanly
   useEffect(() => {
     const hasOverlay = isMobilePaletteOpen || showSubmitModal || showExitModal;
     if (!hasOverlay) return;
+    const previouslyFocused = document.activeElement as HTMLElement | null;
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
+
+    const focusTimer = window.setTimeout(() => {
+      if (showSubmitModal) submitCancelBtnRef.current?.focus();
+      else if (showExitModal) exitCancelBtnRef.current?.focus();
+      else if (isMobilePaletteOpen) paletteCloseBtnRef.current?.focus();
+    }, 20);
+
     return () => {
+      window.clearTimeout(focusTimer);
       document.body.style.overflow = prevOverflow;
+      previouslyFocused?.focus({ preventScroll: true });
     };
   }, [isMobilePaletteOpen, showSubmitModal, showExitModal]);
 
@@ -311,7 +354,7 @@ export function MockTestRunner({
       <div
         role="group"
         aria-label="Filter palette by book"
-        className="mt-3 grid grid-cols-4 gap-1 p-1 rounded-lg bg-slate-100 dark:bg-[#0B1220] border border-slate-200 dark:border-slate-800 shrink-0"
+        className="segmented-tray mt-3 grid grid-cols-4 gap-1 p-1 rounded-xl shrink-0"
       >
         {(
           [
@@ -328,10 +371,10 @@ export function MockTestRunner({
               type="button"
               onClick={() => setPaletteFilter(tab.key)}
               aria-pressed={active}
-              className={`min-h-[38px] rounded-md text-xs font-semibold transition-colors cursor-pointer ${
+              className={`min-h-[38px] rounded-[9px] text-xs font-semibold transition-all duration-150 cursor-pointer ${
                 active
-                  ? 'bg-white dark:bg-sky-400 text-slate-900 dark:text-slate-950 shadow-xs'
-                  : 'text-slate-700 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white'
+                  ? 'segmented-tab-active text-slate-950 dark:text-slate-950'
+                  : 'text-slate-600 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white'
               }`}
             >
               {tab.label}
@@ -371,7 +414,7 @@ export function MockTestRunner({
               aria-current={isCurrent ? 'step' : undefined}
               className={`relative h-10 rounded-lg text-xs font-semibold tabular-nums transition-colors cursor-pointer flex items-center justify-center ${cellStyle} ${
                 isCurrent
-                  ? 'ring-2 ring-offset-1 ring-slate-900 dark:ring-white dark:ring-offset-[#111B2E]'
+                  ? 'ring-2 ring-offset-1 ring-slate-900 dark:ring-white dark:ring-offset-[#10192B]'
                   : ''
               }`}
             >
@@ -394,15 +437,15 @@ export function MockTestRunner({
   if (!currentQuestion) return null;
 
   return (
-    <div className="min-h-[100dvh] w-full max-w-full overflow-x-clip flex flex-col bg-[#F8FAFC] text-[#0F172A] dark:bg-[#0B1220] dark:text-slate-100">
+    <div className="min-h-[100dvh] w-full max-w-full overflow-x-clip flex flex-col bg-[#F7F9FC] text-[#0F172A] dark:bg-[#090F1D] dark:text-slate-100">
       {/* Compact Sticky Exam Top Bar */}
-      <header className="fixed-nav-surface fixed top-0 inset-x-0 z-40 w-full max-w-full overflow-x-clip pt-[env(safe-area-inset-top)] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] bg-white/95 dark:bg-[#0F172A]/95 border-b border-slate-200/90 dark:border-slate-800 shadow-[0_1px_2px_rgba(15,23,42,0.05)] dark:shadow-[0_1px_2px_rgba(0,0,0,0.35)]">
-        <div className="max-w-6xl mx-auto px-2.5 sm:px-6 h-13 sm:h-16 flex items-center justify-between gap-1.5 sm:gap-4 min-w-0">
+      <header className="fixed-nav-surface fixed top-0 inset-x-0 z-40 w-full max-w-full overflow-x-clip pt-[env(safe-area-inset-top)] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] bg-white/90 dark:bg-[#090F1D]/90 border-b border-slate-900/[0.08] dark:border-white/[0.08] shadow-[0_1px_2px_rgba(15,23,42,0.04),0_8px_24px_-12px_rgba(15,23,42,0.12)] dark:shadow-[0_10px_28px_-12px_rgba(0,0,0,0.6)]">
+        <div className="max-w-6xl mx-auto px-2.5 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-1.5 sm:gap-4 min-w-0">
           <div className="flex items-center gap-1.5 sm:gap-2.5 min-w-0 flex-1">
             <button
               type="button"
               onClick={() => setShowExitModal(true)}
-              className="inline-flex items-center justify-center h-10 w-10 sm:h-11 sm:w-auto sm:px-3 gap-1.5 rounded-lg border border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800 text-sm font-semibold cursor-pointer shrink-0"
+              className="premium-btn-secondary inline-flex items-center justify-center h-10 w-10 sm:h-11 sm:w-auto sm:px-3.5 gap-1.5 rounded-xl text-slate-800 dark:text-slate-100 text-sm font-semibold cursor-pointer shrink-0"
               aria-label="Pause and exit mock test"
             >
               <ArrowLeft className="h-4 w-4" aria-hidden="true" />
@@ -424,12 +467,12 @@ export function MockTestRunner({
             <div
               role="timer"
               aria-live={isCriticalTime ? 'polite' : 'off'}
-              className={`inline-flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3 h-10 sm:h-11 rounded-lg border text-xs sm:text-sm font-bold tabular-nums shrink-0 ${
+              className={`inline-flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3 h-10 sm:h-11 rounded-xl border text-xs sm:text-sm font-bold tabular-nums shrink-0 ${
                 isCriticalTime
                   ? 'bg-red-50 border-red-300 text-red-900 dark:bg-red-950/70 dark:border-red-700 dark:text-red-200'
                   : isWarningTime
                   ? 'bg-amber-50 border-amber-300 text-amber-950 dark:bg-amber-950/70 dark:border-amber-700 dark:text-amber-200'
-                  : 'bg-slate-100 border-slate-200 text-slate-900 dark:bg-[#111B2E] dark:border-slate-700 dark:text-slate-100'
+                  : 'bg-slate-100 border-slate-200 text-slate-900 dark:bg-[#10192B] dark:border-slate-700 dark:text-slate-100'
               }`}
             >
               {isCriticalTime || isWarningTime ? (
@@ -447,7 +490,7 @@ export function MockTestRunner({
             <button
               type="button"
               onClick={() => setShowSubmitModal(true)}
-              className="inline-flex items-center justify-center gap-1.5 h-10 sm:h-11 px-2.5 sm:px-4 rounded-lg bg-[#1E3A5F] hover:bg-[#162C49] dark:bg-sky-400 dark:hover:bg-sky-300 text-white dark:text-slate-950 text-xs sm:text-sm font-semibold transition-colors cursor-pointer shrink-0 whitespace-nowrap"
+              className="premium-btn-primary inline-flex items-center justify-center gap-1.5 h-10 sm:h-11 px-3 sm:px-4 rounded-xl text-white dark:text-slate-950 text-xs sm:text-sm font-semibold cursor-pointer shrink-0 whitespace-nowrap"
             >
               <Send className="hidden min-[420px]:inline h-4 w-4 shrink-0" aria-hidden="true" />
               <span>Submit</span>
@@ -472,11 +515,11 @@ export function MockTestRunner({
       </header>
 
       {/* Exam Workspace */}
-      <main className="flex-1 w-full max-w-full overflow-x-clip pt-[calc(3.5rem+env(safe-area-inset-top))] sm:pt-[calc(4.25rem+env(safe-area-inset-top))] pb-[calc(4.75rem+env(safe-area-inset-bottom))] lg:pb-10">
+      <main className="flex-1 w-full max-w-full overflow-x-clip pt-[calc(3.75rem+env(safe-area-inset-top))] sm:pt-[calc(4.25rem+env(safe-area-inset-top))] pb-[calc(4.75rem+env(safe-area-inset-bottom))] lg:pb-10">
         <div className="w-full max-w-6xl mx-auto px-2.5 sm:px-6 py-2.5 sm:py-6 flex flex-col lg:flex-row items-start gap-4 lg:gap-6">
           {/* Question Card Column */}
           <div className="w-full max-w-full lg:flex-1 min-w-0">
-            <article className="w-full max-w-full overflow-hidden bg-white dark:bg-[#111B2E] border border-slate-200 dark:border-slate-800 rounded-xl sm:rounded-2xl shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
+            <article className="premium-card w-full max-w-full overflow-hidden rounded-2xl">
               {/* Mobile-First Structured Card Header Strip */}
               <div className="px-3.5 py-2.5 sm:px-6 sm:py-3.5 bg-slate-50/90 dark:bg-[#0D1628] border-b border-slate-200/80 dark:border-slate-800 flex items-center justify-between gap-2 min-w-0">
                 <div className="flex items-center gap-1.5 min-w-0 text-xs sm:text-sm font-semibold text-[#1E3A5F] dark:text-sky-300 tabular-nums">
@@ -617,7 +660,7 @@ export function MockTestRunner({
                       type="button"
                       disabled={currentIndex === 0}
                       onClick={handlePrev}
-                      className="inline-flex items-center gap-1.5 min-h-[46px] px-4 rounded-lg border border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800 text-sm font-semibold transition-colors disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer"
+                      className="premium-btn-secondary inline-flex items-center gap-1.5 min-h-[46px] px-4 rounded-xl text-slate-800 dark:text-slate-100 text-sm font-semibold disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer"
                     >
                       <ChevronLeft className="h-4 w-4" aria-hidden="true" />
                       <span>Previous</span>
@@ -627,7 +670,7 @@ export function MockTestRunner({
                       <button
                         type="button"
                         onClick={handleNext}
-                        className="inline-flex items-center gap-1.5 min-h-[46px] px-5 rounded-lg bg-[#1E3A5F] hover:bg-[#162C49] dark:bg-sky-400 dark:hover:bg-sky-300 text-white dark:text-slate-950 text-sm font-semibold transition-colors cursor-pointer"
+                        className="premium-btn-primary inline-flex items-center gap-1.5 min-h-[46px] px-5 rounded-xl text-white dark:text-slate-950 text-sm font-semibold cursor-pointer"
                       >
                         <span>Save &amp; Next</span>
                         <ChevronRight className="h-4 w-4" aria-hidden="true" />
@@ -636,7 +679,7 @@ export function MockTestRunner({
                       <button
                         type="button"
                         onClick={() => setShowSubmitModal(true)}
-                        className="inline-flex items-center gap-1.5 min-h-[46px] px-5 rounded-lg bg-emerald-800 hover:bg-emerald-900 dark:bg-emerald-400 dark:hover:bg-emerald-300 text-white dark:text-slate-950 text-sm font-semibold transition-colors cursor-pointer"
+                        className="inline-flex items-center gap-1.5 min-h-[46px] px-5 rounded-xl bg-emerald-800 hover:bg-emerald-900 dark:bg-emerald-400 dark:hover:bg-emerald-300 text-white dark:text-slate-950 text-sm font-semibold transition-colors cursor-pointer"
                       >
                         <Send className="h-4 w-4" aria-hidden="true" />
                         <span>Submit Test</span>
@@ -650,11 +693,11 @@ export function MockTestRunner({
             {/* Desktop keyboard hint */}
             <div className="hidden lg:block mt-3 text-xs text-slate-600 dark:text-slate-400">
               Keyboard shortcuts: Press{' '}
-              <kbd className="px-1.5 py-0.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#111B2E] font-sans font-semibold text-slate-800 dark:text-slate-200">
+              <kbd className="px-1.5 py-0.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#10192B] font-sans font-semibold text-slate-800 dark:text-slate-200">
                 1–4
               </kbd>{' '}
               to pick an option,{' '}
-              <kbd className="px-1.5 py-0.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#111B2E] font-sans font-semibold text-slate-800 dark:text-slate-200">
+              <kbd className="px-1.5 py-0.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#10192B] font-sans font-semibold text-slate-800 dark:text-slate-200">
                 ← / →
               </kbd>{' '}
               to switch questions.
@@ -664,7 +707,7 @@ export function MockTestRunner({
           {/* Desktop Question Palette Sidebar */}
           <aside
             aria-label="Question navigator"
-            className="hidden lg:block w-80 shrink-0 sticky top-[calc(4.75rem+env(safe-area-inset-top))] bg-white dark:bg-[#111B2E] border border-slate-200 dark:border-slate-800 rounded-xl p-4"
+            className="premium-card hidden lg:block w-80 shrink-0 sticky top-[calc(5.25rem+env(safe-area-inset-top))] rounded-2xl p-4"
           >
             <div className="flex items-center justify-between mb-3">
               <h2 className="text-sm font-bold text-slate-900 dark:text-slate-100">
@@ -753,16 +796,17 @@ export function MockTestRunner({
             if (e.target === e.currentTarget) setIsMobilePaletteOpen(false);
           }}
         >
-          <div className="w-full max-w-full overflow-hidden bg-white dark:bg-[#111B2E] border-t border-slate-200 dark:border-slate-800 rounded-t-2xl px-3.5 pt-2.5 pb-[calc(1rem+env(safe-area-inset-bottom))] max-h-[82dvh] flex flex-col">
+          <div className="w-full max-w-full overflow-hidden bg-white dark:bg-[#10192B] border-t border-slate-200 dark:border-slate-800 rounded-t-2xl px-3.5 pt-2.5 pb-[calc(1rem+env(safe-area-inset-bottom))] max-h-[82dvh] flex flex-col">
             <div className="mx-auto mb-2.5 h-1 w-10 rounded-full bg-slate-300 dark:bg-slate-700" aria-hidden="true" />
             <div className="flex items-center justify-between gap-2 mb-3 shrink-0 min-w-0">
               <h2 className="text-base font-bold text-slate-900 dark:text-slate-50 truncate">
                 Questions ({answeredCount}/{questions.length})
               </h2>
               <button
+                ref={paletteCloseBtnRef}
                 type="button"
                 onClick={() => setIsMobilePaletteOpen(false)}
-                className="inline-flex items-center justify-center h-10 w-10 rounded-lg text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer shrink-0"
+                className="inline-flex items-center justify-center h-10 w-10 rounded-xl text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer shrink-0"
                 aria-label="Close navigator"
               >
                 <X className="h-5 w-5" aria-hidden="true" />
@@ -776,7 +820,7 @@ export function MockTestRunner({
       {/* Submit Confirmation Modal */}
       {showSubmitModal && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-950/65 backdrop-blur-[2px]"
+          className="animate-backdrop-enter fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-950/60 backdrop-blur-[4px]"
           role="dialog"
           aria-modal="true"
           aria-labelledby="submit-modal-title"
@@ -785,7 +829,7 @@ export function MockTestRunner({
             if (e.target === e.currentTarget) setShowSubmitModal(false);
           }}
         >
-          <div className="w-full max-w-md max-h-[90dvh] overflow-y-auto overscroll-contain bg-white dark:bg-[#111B2E] border border-slate-200 dark:border-slate-700 rounded-2xl p-5 sm:p-6 shadow-2xl">
+          <div className="animate-modal-enter w-full max-w-md max-h-[90dvh] overflow-y-auto overscroll-contain bg-white dark:bg-[#10192B] ring-1 ring-slate-900/[0.08] dark:ring-white/[0.1] rounded-2xl p-5 sm:p-6 shadow-2xl">
             <h2
               id="submit-modal-title"
               className="text-lg sm:text-xl font-bold text-slate-900 dark:text-slate-50"
@@ -797,7 +841,7 @@ export function MockTestRunner({
             </p>
 
             <div className="mt-4 sm:mt-5 grid grid-cols-3 gap-2 text-center">
-              <div className="rounded-xl bg-slate-50 dark:bg-[#0B1220] border border-slate-200 dark:border-slate-800 px-2 py-2.5 min-w-0">
+              <div className="rounded-xl bg-[#F7F9FC] dark:bg-[#090F1D] border border-slate-200 dark:border-slate-800 px-2 py-2.5 min-w-0">
                 <div className="font-display text-lg sm:text-xl font-bold text-[#1E3A5F] dark:text-sky-300 tabular-nums">
                   {answeredCount}
                 </div>
@@ -805,7 +849,7 @@ export function MockTestRunner({
                   Answered
                 </div>
               </div>
-              <div className="rounded-xl bg-slate-50 dark:bg-[#0B1220] border border-slate-200 dark:border-slate-800 px-2 py-2.5 min-w-0">
+              <div className="rounded-xl bg-[#F7F9FC] dark:bg-[#090F1D] border border-slate-200 dark:border-slate-800 px-2 py-2.5 min-w-0">
                 <div className="font-display text-lg sm:text-xl font-bold text-slate-900 dark:text-slate-100 tabular-nums">
                   {unattemptedCount}
                 </div>
@@ -813,7 +857,7 @@ export function MockTestRunner({
                   Skipped
                 </div>
               </div>
-              <div className="rounded-xl bg-slate-50 dark:bg-[#0B1220] border border-slate-200 dark:border-slate-800 px-2 py-2.5 min-w-0">
+              <div className="rounded-xl bg-[#F7F9FC] dark:bg-[#090F1D] border border-slate-200 dark:border-slate-800 px-2 py-2.5 min-w-0">
                 <div className="font-display text-lg sm:text-xl font-bold text-amber-900 dark:text-amber-300 tabular-nums">
                   {markedCount}
                 </div>
@@ -829,16 +873,17 @@ export function MockTestRunner({
 
             <div className="mt-5 flex flex-col-reverse sm:flex-row gap-2.5">
               <button
+                ref={submitCancelBtnRef}
                 type="button"
                 onClick={() => setShowSubmitModal(false)}
-                className="flex-1 min-h-[46px] px-4 rounded-lg border border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-100 font-semibold text-sm sm:text-base hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+                className="premium-btn-secondary flex-1 min-h-[46px] px-4 rounded-xl text-slate-800 dark:text-slate-100 font-semibold text-sm sm:text-base cursor-pointer"
               >
                 Continue Test
               </button>
               <button
                 type="button"
                 onClick={finishAndSubmit}
-                className="flex-1 min-h-[46px] px-4 rounded-lg bg-[#1E3A5F] hover:bg-[#162C49] dark:bg-sky-400 dark:hover:bg-sky-300 text-white dark:text-slate-950 font-semibold text-sm sm:text-base cursor-pointer"
+                className="premium-btn-primary flex-1 min-h-[46px] px-4 rounded-xl text-white dark:text-slate-950 font-semibold text-sm sm:text-base cursor-pointer"
               >
                 Submit &amp; View Result
               </button>
@@ -850,7 +895,7 @@ export function MockTestRunner({
       {/* Pause & Exit Confirmation Modal */}
       {showExitModal && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-950/65 backdrop-blur-[2px]"
+          className="animate-backdrop-enter fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-950/60 backdrop-blur-[4px]"
           role="dialog"
           aria-modal="true"
           aria-labelledby="exit-modal-title"
@@ -859,7 +904,7 @@ export function MockTestRunner({
             if (e.target === e.currentTarget) setShowExitModal(false);
           }}
         >
-          <div className="w-full max-w-md max-h-[90dvh] overflow-y-auto overscroll-contain bg-white dark:bg-[#111B2E] border border-slate-200 dark:border-slate-700 rounded-2xl p-5 sm:p-6 shadow-2xl">
+          <div className="animate-modal-enter w-full max-w-md max-h-[90dvh] overflow-y-auto overscroll-contain bg-white dark:bg-[#10192B] ring-1 ring-slate-900/[0.08] dark:ring-white/[0.1] rounded-2xl p-5 sm:p-6 shadow-2xl">
             <h2
               id="exit-modal-title"
               className="text-lg sm:text-xl font-bold text-slate-900 dark:text-slate-50"
@@ -876,9 +921,10 @@ export function MockTestRunner({
 
             <div className="mt-5 flex flex-col-reverse sm:flex-row gap-2.5">
               <button
+                ref={exitCancelBtnRef}
                 type="button"
                 onClick={() => setShowExitModal(false)}
-                className="flex-1 min-h-[46px] px-4 rounded-lg border border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-100 font-semibold text-sm sm:text-base hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+                className="premium-btn-secondary flex-1 min-h-[46px] px-4 rounded-xl text-slate-800 dark:text-slate-100 font-semibold text-sm sm:text-base cursor-pointer"
               >
                 Keep Practicing
               </button>
@@ -888,7 +934,7 @@ export function MockTestRunner({
                   persistCurrentProgress();
                   onExit();
                 }}
-                className="flex-1 min-h-[46px] px-4 rounded-lg bg-[#1E3A5F] hover:bg-[#162C49] dark:bg-sky-400 dark:hover:bg-sky-300 text-white dark:text-slate-950 font-semibold text-sm sm:text-base cursor-pointer"
+                className="premium-btn-primary flex-1 min-h-[46px] px-4 rounded-xl text-white dark:text-slate-950 font-semibold text-sm sm:text-base cursor-pointer"
               >
                 Save &amp; Exit
               </button>

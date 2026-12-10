@@ -317,26 +317,62 @@ export function loadHistoryMap(): Record<string, MockTestHistoryEntry> {
         entry.attempts > 0 &&
         typeof entry.bestScore === 'number' &&
         Number.isFinite(entry.bestScore) &&
+        entry.bestScore >= 0 &&
         typeof entry.bestPercentage === 'number' &&
         Number.isFinite(entry.bestPercentage) &&
+        entry.bestPercentage >= 0 &&
+        entry.bestPercentage <= 100 &&
         lr &&
         typeof lr === 'object' &&
         typeof lr.correct === 'number' &&
+        Number.isFinite(lr.correct) &&
         typeof lr.incorrect === 'number' &&
+        Number.isFinite(lr.incorrect) &&
         typeof lr.unattempted === 'number' &&
+        Number.isFinite(lr.unattempted) &&
         typeof lr.total === 'number' &&
+        Number.isFinite(lr.total) &&
+        lr.total > 0 &&
         typeof lr.percentage === 'number' &&
+        Number.isFinite(lr.percentage) &&
         typeof lr.timeTakenSeconds === 'number' &&
+        Number.isFinite(lr.timeTakenSeconds) &&
         typeof lr.completedAt === 'number' &&
+        Number.isFinite(lr.completedAt) &&
         lr.answers &&
         typeof lr.answers === 'object' &&
         !Array.isArray(lr.answers)
       ) {
+        const sanitizedAnswers: Record<number, number> = {};
+        for (const [ak, av] of Object.entries(lr.answers)) {
+          const qIdx = Number(ak);
+          if (
+            Number.isInteger(qIdx) &&
+            qIdx >= 0 &&
+            qIdx < QUESTIONS_PER_MOCK &&
+            typeof av === 'number' &&
+            Number.isInteger(av) &&
+            av >= 0 &&
+            av <= 3
+          ) {
+            sanitizedAnswers[qIdx] = av;
+          }
+        }
         sanitized[key] = {
-          attempts: entry.attempts,
-          bestScore: entry.bestScore,
-          bestPercentage: entry.bestPercentage,
-          lastResult: lr,
+          attempts: Math.floor(entry.attempts),
+          bestScore: Math.max(0, Math.floor(entry.bestScore)),
+          bestPercentage: Math.min(100, Math.max(0, entry.bestPercentage)),
+          lastResult: {
+            testId: key,
+            correct: Math.max(0, Math.floor(lr.correct)),
+            incorrect: Math.max(0, Math.floor(lr.incorrect)),
+            unattempted: Math.max(0, Math.floor(lr.unattempted)),
+            total: Math.max(1, Math.floor(lr.total)),
+            percentage: Math.min(100, Math.max(0, lr.percentage)),
+            timeTakenSeconds: Math.max(1, Math.min(DURATION_SECONDS, Math.floor(lr.timeTakenSeconds))),
+            completedAt: lr.completedAt,
+            answers: sanitizedAnswers,
+          },
         };
       }
     }

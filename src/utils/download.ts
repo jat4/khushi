@@ -11,21 +11,23 @@ export interface DownloadResult {
  * typed application/pdf Blob for clean filenames, and keeps the ObjectURL alive
  * long enough for mobile browsers (including iOS Safari confirmation sheets).
  */
+class HttpDownloadError extends Error {}
+
 export async function triggerPdfDownload(book: StudyBook): Promise<DownloadResult> {
   try {
     const response = await fetch(book.url, { cache: 'default' });
     if (!response.ok) {
-      throw new Error(`Unable to fetch file (HTTP ${response.status})`);
+      throw new HttpDownloadError(`Unable to fetch PDF (HTTP ${response.status}).`);
     }
 
     const contentType = (response.headers.get('content-type') || '').toLowerCase();
     if (contentType.includes('text/html')) {
-      throw new Error('Unexpected HTML response instead of PDF');
+      throw new HttpDownloadError('PDF file could not be verified. Please open Preview to save.');
     }
 
     const buffer = await response.arrayBuffer();
     if (buffer.byteLength === 0) {
-      throw new Error('Downloaded file is empty');
+      throw new HttpDownloadError('Downloaded PDF file is empty. Please try again.');
     }
 
     const blob = new Blob([buffer], { type: 'application/pdf' });
@@ -44,8 +46,14 @@ export async function triggerPdfDownload(book: StudyBook): Promise<DownloadResul
     }, 60_000);
 
     return { ok: true };
-  } catch {
-    // Fallback to direct anchor download if fetch/blob fails in restricted webviews
+  } catch (err) {
+    if (err instanceof HttpDownloadError) {
+      return {
+        ok: false,
+        error: err.message,
+      };
+    }
+    // Fallback to direct anchor download only if fetch/blob fails in restricted webviews
     try {
       const anchor = document.createElement('a');
       anchor.href = book.url;

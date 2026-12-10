@@ -54,6 +54,7 @@ export function MockTestResult({
     };
     questions.forEach((q, idx) => {
       const entry = map[q.book];
+      if (!entry) return;
       entry.total += 1;
       const sel = result.answers[idx];
       if (sel !== undefined) {
@@ -112,11 +113,11 @@ export function MockTestResult({
   return (
     <div className="w-full max-w-6xl mx-auto px-3 sm:px-6 py-4 sm:py-9 overflow-x-clip">
       {/* Top Action Row */}
-      <div className="grid grid-cols-2 sm:flex sm:items-center sm:justify-between gap-2.5 sm:gap-3 mb-4 sm:mb-6">
+      <div className="grid grid-cols-2 sm:flex sm:items-center sm:justify-between gap-2.5 sm:gap-3 mb-5 sm:mb-6">
         <button
           type="button"
           onClick={onBackToList}
-          className="inline-flex items-center justify-center gap-1.5 sm:gap-2 min-h-[44px] min-w-0 px-3 sm:px-4 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#111B2E] text-sm font-semibold text-slate-800 dark:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors whitespace-nowrap cursor-pointer"
+          className="premium-btn-secondary inline-flex items-center justify-center gap-1.5 sm:gap-2 min-h-[44px] min-w-0 px-3 sm:px-4 rounded-xl text-sm font-semibold text-slate-800 dark:text-slate-100 whitespace-nowrap cursor-pointer"
         >
           <ArrowLeft className="h-4 w-4 shrink-0" aria-hidden="true" />
           <span className="truncate">All Mock Tests</span>
@@ -125,7 +126,7 @@ export function MockTestResult({
         <button
           type="button"
           onClick={onRetake}
-          className="inline-flex items-center justify-center gap-1.5 sm:gap-2 min-h-[44px] min-w-0 px-3 sm:px-4 rounded-xl bg-[#1E3A5F] hover:bg-[#162C49] dark:bg-sky-400 dark:hover:bg-sky-300 text-white dark:text-slate-950 text-sm font-semibold transition-colors whitespace-nowrap cursor-pointer"
+          className="premium-btn-primary inline-flex items-center justify-center gap-1.5 sm:gap-2 min-h-[44px] min-w-0 px-3 sm:px-4 rounded-xl text-white dark:text-slate-950 text-sm font-semibold whitespace-nowrap cursor-pointer"
         >
           <RotateCcw className="h-4 w-4 shrink-0" aria-hidden="true" />
           <span className="sm:hidden truncate">Retake Test</span>
@@ -134,7 +135,7 @@ export function MockTestResult({
       </div>
 
       {/* Scorecard Summary */}
-      <section className="w-full max-w-full overflow-hidden bg-white dark:bg-[#111B2E] border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-7 shadow-[0_1px_2px_rgba(15,23,42,0.04)] dark:shadow-none">
+      <section className="premium-card w-full max-w-full overflow-hidden rounded-2xl p-4 sm:p-7">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 sm:gap-6 pb-5 sm:pb-6 border-b border-slate-200/80 dark:border-slate-800">
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-sm font-semibold text-[#1E3A5F] dark:text-sky-300">
@@ -164,7 +165,7 @@ export function MockTestResult({
           </div>
 
           {/* Primary Score Highlight Block */}
-          <div className="w-full md:w-auto md:min-w-[240px] shrink-0 rounded-xl bg-[#F8FAFC] dark:bg-[#0B1220] border border-slate-200 dark:border-slate-800 p-3.5 sm:px-5 sm:py-4">
+          <div className="w-full md:w-auto md:min-w-[240px] shrink-0 rounded-xl bg-[#F7F9FC] dark:bg-[#090F1D] border border-slate-200 dark:border-slate-800 p-3.5 sm:px-5 sm:py-4">
             <div className="flex items-center justify-between md:justify-start gap-3.5">
               <div className="flex items-center gap-3 min-w-0">
                 <div className="flex h-11 w-11 sm:h-12 sm:w-12 items-center justify-center rounded-xl bg-[#1E3A5F] dark:bg-sky-400 text-white dark:text-slate-950 shrink-0">
@@ -241,7 +242,7 @@ export function MockTestResult({
             </div>
           </div>
 
-          <div className="min-w-0 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0B1220] p-2.5 sm:p-4">
+          <div className="min-w-0 rounded-xl border border-slate-200 dark:border-slate-700 bg-[#F7F9FC] dark:bg-[#090F1D] p-2.5 sm:p-4">
             <div className="text-xs sm:text-sm font-semibold text-slate-800 dark:text-slate-200 truncate">
               Skipped
             </div>
@@ -269,7 +270,7 @@ export function MockTestResult({
               return (
                 <div
                   key={bnum}
-                  className="min-w-0 rounded-xl border border-slate-200 dark:border-slate-800 bg-[#F8FAFC] dark:bg-[#0B1220] p-3.5 sm:p-4"
+                  className="min-w-0 rounded-xl border border-slate-200 dark:border-slate-800 bg-[#F7F9FC] dark:bg-[#090F1D] p-3.5 sm:p-4"
                 >
                   <div className="flex items-center justify-between gap-2 text-sm font-semibold text-slate-900 dark:text-slate-100">
                     <span className="min-w-0 truncate">{BOOK_SHORT_NAMES[bnum]}</span>
@@ -300,7 +301,7 @@ export function MockTestResult({
       {/* Answer Key & Question-by-Question Review */}
       <section
         id="answer-review-section"
-        className="scroll-mt-[calc(4rem+env(safe-area-inset-top))] sm:scroll-mt-[calc(4.5rem+env(safe-area-inset-top))] mt-6 sm:mt-8 w-full max-w-full"
+        className="scroll-mt-[calc(4.25rem+env(safe-area-inset-top))] sm:scroll-mt-[calc(4.75rem+env(safe-area-inset-top))] mt-6 sm:mt-8 w-full max-w-full"
       >
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-3.5 sm:gap-4 mb-4 sm:mb-5">
           <div className="min-w-0">
@@ -317,7 +318,7 @@ export function MockTestResult({
             <div
               role="group"
               aria-label="Filter answers by status"
-              className="w-full sm:w-auto grid grid-cols-2 sm:inline-flex gap-1 p-1 rounded-xl bg-slate-200/75 dark:bg-[#111B2E] border border-slate-200 dark:border-slate-800"
+              className="segmented-tray w-full sm:w-auto grid grid-cols-2 sm:inline-flex gap-1 p-1 rounded-xl"
             >
               {(
                 [
@@ -334,10 +335,10 @@ export function MockTestResult({
                     type="button"
                     onClick={() => handleFilterChange(tab.id)}
                     aria-pressed={active}
-                    className={`min-h-[40px] min-w-0 px-2.5 sm:px-3 rounded-lg text-xs font-semibold whitespace-nowrap truncate cursor-pointer transition-colors tabular-nums ${
+                    className={`min-h-[40px] min-w-0 px-2.5 sm:px-3 rounded-[9px] text-xs font-semibold whitespace-nowrap truncate cursor-pointer transition-all duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] tabular-nums ${
                       active
-                        ? 'bg-white dark:bg-sky-400 text-slate-900 dark:text-slate-950 shadow-xs'
-                        : 'text-slate-700 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white'
+                        ? 'segmented-tab-active text-slate-950 dark:text-slate-950'
+                        : 'text-slate-600 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white'
                     }`}
                   >
                     {tab.label}
@@ -350,7 +351,7 @@ export function MockTestResult({
             <div
               role="group"
               aria-label="Filter answers by book"
-              className="w-full sm:w-auto grid grid-cols-4 sm:inline-flex gap-1 p-1 rounded-xl bg-slate-200/75 dark:bg-[#111B2E] border border-slate-200 dark:border-slate-800"
+              className="segmented-tray w-full sm:w-auto grid grid-cols-4 sm:inline-flex gap-1 p-1 rounded-xl"
             >
               {(
                 [
@@ -367,10 +368,10 @@ export function MockTestResult({
                     type="button"
                     onClick={() => handleBookFilterChange(tab.id)}
                     aria-pressed={active}
-                    className={`min-h-[40px] min-w-0 px-2 sm:px-3 rounded-lg text-xs font-semibold whitespace-nowrap truncate cursor-pointer transition-colors ${
+                    className={`min-h-[40px] min-w-0 px-2 sm:px-3 rounded-[9px] text-xs font-semibold whitespace-nowrap truncate cursor-pointer transition-all duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] ${
                       active
-                        ? 'bg-white dark:bg-sky-400 text-slate-900 dark:text-slate-950 shadow-xs'
-                        : 'text-slate-700 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white'
+                        ? 'segmented-tab-active text-slate-950 dark:text-slate-950'
+                        : 'text-slate-600 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white'
                     }`}
                   >
                     <span className="sm:hidden">{tab.shortLabel}</span>
@@ -383,7 +384,7 @@ export function MockTestResult({
         </div>
 
         {visibleItems.length === 0 ? (
-          <div className="bg-white dark:bg-[#111B2E] border border-slate-200 dark:border-slate-800 rounded-2xl p-6 sm:p-8 text-center">
+          <div className="premium-card rounded-2xl p-6 sm:p-8 text-center">
             <p className="text-base font-semibold text-slate-900 dark:text-slate-100">
               No questions match this filter.
             </p>
@@ -394,7 +395,7 @@ export function MockTestResult({
                 setBookFilter('all');
                 setPage(1);
               }}
-              className="mt-4 inline-flex items-center justify-center min-h-[44px] px-4 rounded-xl border border-slate-300 dark:border-slate-700 text-sm font-semibold text-slate-800 dark:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+              className="premium-btn-secondary mt-4 inline-flex items-center justify-center min-h-[44px] px-4 rounded-xl text-sm font-semibold text-slate-800 dark:text-slate-100 cursor-pointer"
             >
               Reset Filters
             </button>
@@ -403,9 +404,9 @@ export function MockTestResult({
           <div className="pt-4 sm:pt-5 border-t border-slate-200 dark:border-slate-800 divide-y divide-slate-300/90 dark:divide-slate-700/80">
             {visibleItems.map(({ q, idx, selected, status }) => (
               <div key={q.id} className="py-5 first:pt-0 last:pb-0 sm:py-6">
-                <article className="w-full max-w-full overflow-hidden bg-white dark:bg-[#111B2E] border border-slate-300 dark:border-slate-700 rounded-2xl">
+                <article className="w-full max-w-full overflow-hidden bg-white dark:bg-[#10192B] border border-slate-300 dark:border-slate-700 rounded-2xl">
                   {/* Compact Question Review Header Strip */}
-                  <div className="flex items-center justify-between gap-2 px-3.5 sm:px-5 py-2.5 bg-slate-100/90 dark:bg-[#162238] border-b border-slate-300/80 dark:border-slate-700 text-xs">
+                  <div className="flex items-center justify-between gap-2 px-3.5 sm:px-5 py-2.5 bg-slate-100/90 dark:bg-[#152036] border-b border-slate-300/80 dark:border-slate-700 text-xs">
                     <div className="flex items-center gap-1.5 min-w-0 font-semibold text-slate-700 dark:text-slate-300 tabular-nums">
                       <span className="shrink-0 font-bold text-[#1E3A5F] dark:text-sky-300">
                         Q{idx + 1}
@@ -453,7 +454,7 @@ export function MockTestResult({
                         const isUserWrong = selected === oi && oi !== q.correctIndex;
 
                         let boxClass =
-                          'border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0B1220] text-slate-800 dark:text-slate-200';
+                          'border-slate-200 dark:border-slate-800 bg-[#F7F9FC]/80 dark:bg-[#090F1D] text-slate-800 dark:text-slate-200';
                         if (isCorrectOpt) {
                           boxClass =
                             'border-emerald-600 dark:border-emerald-400 bg-emerald-50 dark:bg-emerald-950/45 text-emerald-950 dark:text-emerald-100 font-semibold';
@@ -505,7 +506,7 @@ export function MockTestResult({
 
         {/* Pagination Controls */}
         {totalPages > 1 && (
-          <div className="mt-5 sm:mt-6 flex items-center justify-between gap-2 sm:gap-3">
+          <div className="mt-6 flex items-center justify-between gap-2 sm:gap-3">
             <button
               type="button"
               disabled={safePage <= 1}
@@ -513,7 +514,7 @@ export function MockTestResult({
                 setPage((p) => Math.max(1, p - 1));
                 scrollToReviewTop();
               }}
-              className="inline-flex items-center justify-center gap-1 sm:gap-1.5 min-h-[44px] px-3 sm:px-4 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#111B2E] text-sm font-semibold text-slate-800 dark:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-45 whitespace-nowrap shrink-0 cursor-pointer"
+              className="premium-btn-secondary inline-flex items-center justify-center gap-1 sm:gap-1.5 min-h-[44px] px-3.5 sm:px-4 rounded-xl text-sm font-semibold text-slate-800 dark:text-slate-100 disabled:opacity-45 whitespace-nowrap shrink-0 cursor-pointer"
             >
               <ChevronLeft className="h-4 w-4 shrink-0" aria-hidden="true" />
               <span className="min-[400px]:hidden">Prev</span>
@@ -536,7 +537,7 @@ export function MockTestResult({
                 setPage((p) => Math.min(totalPages, p + 1));
                 scrollToReviewTop();
               }}
-              className="inline-flex items-center justify-center gap-1 sm:gap-1.5 min-h-[44px] px-3 sm:px-4 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#111B2E] text-sm font-semibold text-slate-800 dark:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-45 whitespace-nowrap shrink-0 cursor-pointer"
+              className="premium-btn-secondary inline-flex items-center justify-center gap-1 sm:gap-1.5 min-h-[44px] px-3.5 sm:px-4 rounded-xl text-sm font-semibold text-slate-800 dark:text-slate-100 disabled:opacity-45 whitespace-nowrap shrink-0 cursor-pointer"
             >
               <span>Next</span>
               <ChevronRight className="h-4 w-4 shrink-0" aria-hidden="true" />

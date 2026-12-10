@@ -524,23 +524,25 @@ export default function App() {
             : 'bg-white/75 dark:bg-[#0D1526]/75 border-transparent shadow-none'
         }`}
       >
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 h-15 sm:h-[68px] flex items-center justify-between gap-4 md:gap-8">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 h-15 sm:h-[68px] flex md:grid md:grid-cols-[1fr_auto_1fr] items-center justify-between gap-4">
           {/* Left: Refined Brand Wordmark */}
-          <button
-            type="button"
-            onClick={() => openBooksView()}
-            className="group inline-flex items-center gap-2.5 min-h-[44px] min-w-0 font-display text-slate-950 dark:text-white font-bold text-[16px] sm:text-[17px] tracking-[-0.028em] rounded-lg whitespace-nowrap shrink-0 cursor-pointer"
-          >
-            <span className="flex h-8 w-8 sm:h-9 sm:w-9 shrink-0 items-center justify-center rounded-[10px] bg-gradient-to-b from-[#254A78] to-[#152D4D] dark:from-sky-300 dark:to-sky-400 text-white dark:text-slate-950 shadow-[0_1px_3px_rgba(15,23,42,0.22),inset_0_1px_0_rgba(255,255,255,0.24)] transition-transform duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.04] group-active:scale-[0.97]">
-              <BookMarked className="h-4 w-4 sm:h-[18px] sm:w-[18px]" aria-hidden="true" />
-            </span>
-            <span className="truncate">Study Material</span>
-          </button>
+          <div className="flex items-center justify-start min-w-0">
+            <button
+              type="button"
+              onClick={() => openBooksView()}
+              className="group inline-flex items-center gap-2.5 min-h-[44px] min-w-0 font-display text-slate-950 dark:text-white font-bold text-[16px] sm:text-[17px] tracking-[-0.028em] rounded-lg whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              <span className="flex h-8 w-8 sm:h-9 sm:w-9 shrink-0 items-center justify-center rounded-[10px] bg-gradient-to-b from-[#254A78] to-[#152D4D] dark:from-sky-300 dark:to-sky-400 text-white dark:text-slate-950 shadow-[0_1px_3px_rgba(15,23,42,0.22),inset_0_1px_0_rgba(255,255,255,0.24)] transition-transform duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.04] group-active:scale-[0.97]">
+                <BookMarked className="h-4 w-4 sm:h-[18px] sm:w-[18px]" aria-hidden="true" />
+              </span>
+              <span className="truncate">Study Material</span>
+            </button>
+          </div>
 
-          {/* Right (Desktop): Clean Unboxed Typography Navigation Links */}
+          {/* Center (Desktop): Clean Unboxed Typography Navigation Links */}
           <nav
             aria-label="Primary navigation"
-            className="hidden md:flex items-center gap-9 h-full shrink-0"
+            className="hidden md:flex items-center justify-center gap-9 h-full shrink-0"
           >
             <button
               type="button"

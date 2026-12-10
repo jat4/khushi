@@ -408,6 +408,23 @@ export default function App() {
   const trimmedQuery = searchQuery.trim();
   const isMockView = view === 'mock-hub' || view === 'mock-result';
 
+  const studyProgress = useMemo(() => {
+    const historyEntries = Object.values(mockHistoryMap);
+    const completedTests = historyEntries.length;
+    const pausedTests = Object.keys(mockProgressMap).length;
+    const bestPercentage =
+      completedTests > 0
+        ? Math.max(...historyEntries.map((entry) => entry.bestPercentage))
+        : null;
+    const completionPct = Math.round((completedTests / TOTAL_MOCK_TESTS) * 100);
+    return {
+      completedTests,
+      pausedTests,
+      bestPercentage,
+      completionPct,
+    };
+  }, [mockHistoryMap, mockProgressMap]);
+
   // Full distraction-free exam runner view
   if (view === 'mock-running' && activeMockTest && activeMockQuestions.length > 0) {
     return (
@@ -752,15 +769,42 @@ export default function App() {
                     </div>
                   </div>
 
-                  {/* Quiet Exam Format & Saved Progress Strip */}
-                  <div className="mt-4 pt-3.5 border-t border-slate-200/80 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2 text-xs font-medium text-slate-600 dark:text-slate-400 tabular-nums">
-                    <span>{QUESTIONS_PER_MOCK} MCQs · 2 Hours · 4 Options</span>
-                    {downloadedIds.length > 0 && (
-                      <span className="inline-flex items-center gap-1 font-semibold text-emerald-800 dark:text-emerald-300">
-                        <Check className="h-3.5 w-3.5" aria-hidden="true" />
-                        {downloadedIds.length}/{STUDY_BOOKS.length} Saved
+                  {/* Live Study Progress Bar */}
+                  <div className="mt-4 pt-4 border-t border-slate-200/80 dark:border-slate-800">
+                    <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-semibold text-slate-700 dark:text-slate-300 tabular-nums">
+                      <span>
+                        Mock Progress: {studyProgress.completedTests}/{TOTAL_MOCK_TESTS} Tests
                       </span>
-                    )}
+                      <span className="text-[#1E3A5F] dark:text-sky-300">
+                        {studyProgress.bestPercentage !== null
+                          ? `Best ${studyProgress.bestPercentage}%`
+                          : studyProgress.pausedTests > 0
+                          ? `${studyProgress.pausedTests} Paused`
+                          : `${studyProgress.completionPct}%`}
+                      </span>
+                    </div>
+                    <div
+                      className="mt-2 h-2 w-full rounded-full bg-slate-200/90 dark:bg-slate-800 overflow-hidden"
+                      role="progressbar"
+                      aria-label="Mock test series progress"
+                      aria-valuenow={studyProgress.completedTests}
+                      aria-valuemin={0}
+                      aria-valuemax={TOTAL_MOCK_TESTS}
+                    >
+                      <div
+                        className="h-full rounded-full bg-[#1E3A5F] dark:bg-sky-400 transition-[width] duration-300"
+                        style={{ width: `${studyProgress.completionPct}%` }}
+                      />
+                    </div>
+                    <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 text-xs font-medium text-slate-600 dark:text-slate-400 tabular-nums">
+                      <span>{QUESTIONS_PER_MOCK} MCQs · 2 Hours · 4 Options</span>
+                      {downloadedIds.length > 0 && (
+                        <span className="inline-flex items-center gap-1 font-semibold text-emerald-800 dark:text-emerald-300">
+                          <Check className="h-3.5 w-3.5" aria-hidden="true" />
+                          {downloadedIds.length}/{STUDY_BOOKS.length} PDFs Saved
+                        </span>
+                      )}
+                    </div>
                   </div>
                 </div>
               </div>
